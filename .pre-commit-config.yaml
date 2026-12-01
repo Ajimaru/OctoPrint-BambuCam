@@ -115,8 +115,7 @@ repos:
     rev: 4.4.0
     hooks:
       - id: lessc # Compile and minify LESS files for frontend styles
-        args:
-          ["--wrapper-quiet", "--clean-css=--s1 --advanced --compatibility=ie8"]
+        args: ["--wrapper-quiet", "--clean-css=--s1 --advanced --compatibility=ie8"]
         additional_dependencies: ["less-plugin-clean-css"]
         files: ^bambucam/static/less/.*\\.less$
 

@@ -128,11 +128,7 @@ pipeline state via `pipeline_status` on tab open (reload-safe).
 ```js
 OCTOPRINT_VIEWMODELS.push({
   construct: BambucamViewModel,
-  dependencies: [
-    "settingsViewModel",
-    "loginStateViewModel",
-    "printerStateViewModel",
-  ],
+  dependencies: ["settingsViewModel", "loginStateViewModel", "printerStateViewModel"],
   elements: [
     "#settings_plugin_bambucam",
     "#bambucam_webcam_container",

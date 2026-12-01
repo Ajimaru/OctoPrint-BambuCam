@@ -103,9 +103,7 @@ $(function () {
         // authoritative guard; this just disables the buttons up front).
         self.printActive = ko.pureComputed(function () {
             if (!self.printerState) return false;
-            return (
-                self.printerState.isPrinting() || self.printerState.isPaused()
-            );
+            return self.printerState.isPrinting() || self.printerState.isPaused();
         });
         self._timelapseLoaded = false;
 
@@ -294,9 +292,7 @@ $(function () {
          * @returns {string} e.g. `"2026-05-18 17:18"`, or `""` if unknown.
          */
         self._formatDate = function (name, raw) {
-            var m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/.exec(
-                name || "",
-            );
+            var m = /(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/.exec(name || "");
             if (m) {
                 return m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
             }
@@ -474,9 +470,7 @@ $(function () {
             OctoPrint.simpleApiCommand("bambucam", "list_timelapses", {})
                 .done(function (response) {
                     if (response.ok) {
-                        self.timelapseFiles(
-                            (response.files || []).map(self._makeRow),
-                        );
+                        self.timelapseFiles((response.files || []).map(self._makeRow));
                     } else {
                         self.timelapseFiles([]);
                         self.timelapseReason(response.reason || "error");
@@ -541,9 +535,7 @@ $(function () {
             OctoPrint.simpleApiCommand("bambucam", "list_local_avi", {}).done(
                 function (response) {
                     if (response.ok) {
-                        self.localAvi(
-                            (response.files || []).map(self._makeLocalRow),
-                        );
+                        self.localAvi((response.files || []).map(self._makeLocalRow));
                     }
                 },
             );
@@ -752,24 +744,16 @@ $(function () {
 
         self.moveSelected = function () {
             var names = self.selectedNames();
-            self._confirmDestructive(
-                gettext("Move timelapses"),
-                names,
-                function () {
-                    self._startOp("move_timelapses");
-                },
-            );
+            self._confirmDestructive(gettext("Move timelapses"), names, function () {
+                self._startOp("move_timelapses");
+            });
         };
 
         self.deleteSelected = function () {
             var names = self.selectedNames();
-            self._confirmDestructive(
-                gettext("Delete timelapses"),
-                names,
-                function () {
-                    self._startOp("delete_timelapses");
-                },
-            );
+            self._confirmDestructive(gettext("Delete timelapses"), names, function () {
+                self._startOp("delete_timelapses");
+            });
         };
 
         /**
@@ -895,8 +879,7 @@ $(function () {
                 self._hideConvertingToast();
                 var s = data.summary || {};
                 var parts = [];
-                if (s.converted)
-                    parts.push(s.converted + " " + gettext("converted"));
+                if (s.converted) parts.push(s.converted + " " + gettext("converted"));
                 if (s.skipped) parts.push(s.skipped + " " + gettext("skipped"));
                 new PNotify({
                     title: "BambuCam",
@@ -951,15 +934,9 @@ $(function () {
 
         self._transcodeWarning = function (reason) {
             var messages = {
-                transcode_failed: gettext(
-                    "Copied, but .avi→.mp4 conversion failed",
-                ),
-                no_ffmpeg: gettext(
-                    "Copied as .avi (ffmpeg not configured in OctoPrint)",
-                ),
-                printing: gettext(
-                    "Copied as .avi (conversion skipped while printing)",
-                ),
+                transcode_failed: gettext("Copied, but .avi→.mp4 conversion failed"),
+                no_ffmpeg: gettext("Copied as .avi (ffmpeg not configured in OctoPrint)"),
+                printing: gettext("Copied as .avi (conversion skipped while printing)"),
             };
             return messages[reason] || reason;
         };
@@ -1006,9 +983,7 @@ $(function () {
          */
         self._configuredHost = function () {
             var plugin = self.settings.plugins.bambucam;
-            return plugin.bind_address() === "0.0.0.0"
-                ? location.hostname
-                : "127.0.0.1";
+            return plugin.bind_address() === "0.0.0.0" ? location.hostname : "127.0.0.1";
         };
 
         /**
@@ -1136,15 +1111,13 @@ $(function () {
          */
         self._startLedMonitor = function () {
             if (!self.ledAvailable()) return;
-            OctoPrint.simpleApiCommand(
-                "bambucam",
-                "led_monitor_start",
-                {},
-            ).done(function (r) {
-                if (r && (r.led_on === true || r.led_on === false)) {
-                    self.ledOn(r.led_on);
-                }
-            });
+            OctoPrint.simpleApiCommand("bambucam", "led_monitor_start", {}).done(
+                function (r) {
+                    if (r && (r.led_on === true || r.led_on === false)) {
+                        self.ledOn(r.led_on);
+                    }
+                },
+            );
         };
 
         /**
@@ -1204,10 +1177,7 @@ $(function () {
                 .always(function () {
                     self.ledBusy(false);
                     // a click arrived while we were busy → send the delta
-                    if (
-                        self._ledPending !== null &&
-                        self._ledPending !== target
-                    ) {
+                    if (self._ledPending !== null && self._ledPending !== target) {
                         self._sendLed(self._ledPending);
                     } else {
                         self._ledPending = null;
@@ -1234,15 +1204,12 @@ $(function () {
                     var c = (response && response.connector) || {};
                     self.connectorAvailable(!!c.available);
                     self.connectorHostname(c.hostname || "");
-                    self.connectorAccessCodeMask(
-                        c.has_access_code ? "••••••••" : "",
-                    );
+                    self.connectorAccessCodeMask(c.has_access_code ? "••••••••" : "");
                     // a stale "auto" selection with no connector → fall back
                     if (
                         !c.available &&
                         self.settings &&
-                        self.settings.plugins.bambucam.config_source() ===
-                            "auto"
+                        self.settings.plugins.bambucam.config_source() === "auto"
                     ) {
                         self.settings.plugins.bambucam.config_source("manual");
                     }
@@ -1347,9 +1314,7 @@ $(function () {
                     } else {
                         self.infoError(
                             response.reason === "unreachable"
-                                ? gettext(
-                                      "Stream server not reachable. Is it running?",
-                                  )
+                                ? gettext("Stream server not reachable. Is it running?")
                                 : response.reason,
                         );
                     }
@@ -1368,11 +1333,9 @@ $(function () {
          * @memberof BambucamViewModel
          */
         self.restartDaemon = function () {
-            OctoPrint.simpleApiCommand("bambucam", "restart", {}).done(
-                function () {
-                    self._fetchStatus();
-                },
-            );
+            OctoPrint.simpleApiCommand("bambucam", "restart", {}).done(function () {
+                self._fetchStatus();
+            });
         };
 
         /**
@@ -1435,9 +1398,7 @@ $(function () {
                 if (status.led_on === true || status.led_on === false) {
                     self.ledOn(status.led_on);
                 }
-                var active =
-                    window.location.hash ||
-                    (OctoPrint.coreui || {}).selectedTab;
+                var active = window.location.hash || (OctoPrint.coreui || {}).selectedTab;
                 if (active === "#control") self._startLedMonitor();
             });
         };
@@ -1560,9 +1521,7 @@ $(function () {
                 self.lastError("");
                 new PNotify({
                     title: "BambuCam",
-                    text: gettext(
-                        "Printer is offline — reconnecting automatically.",
-                    ),
+                    text: gettext("Printer is offline — reconnecting automatically."),
                     type: "info",
                     hide: true,
                 });
@@ -1624,8 +1583,7 @@ $(function () {
                 renderPhase: ko.observable(""),
                 renderPercent: ko.observable(0),
                 durationText: self._fmtDuration(g.duration),
-                resolutionText:
-                    g.width && g.height ? g.width + "×" + g.height : "—",
+                resolutionText: g.width && g.height ? g.width + "×" + g.height : "—",
                 size: g.size || 0,
                 sizeText: self._fmtSize(g.size),
                 // Tooltip for the "Rendered" badge: when + into which file.
@@ -1722,19 +1680,17 @@ $(function () {
             // before the pipeline reports busy; it is removed when the harvest
             // ends (done/failed) or the pipeline goes idle.
             self._showHarvestToast();
-            OctoPrint.simpleApiCommand("bambucam", "harvest_ipcam", {}).fail(
-                function () {
-                    // The request itself failed to even start the harvest;
-                    // don't leave a toast implying one is running.
-                    self._hideHarvestToast();
-                    new PNotify({
-                        title: "BambuCam",
-                        text: gettext("Request failed."),
-                        type: "error",
-                        hide: true,
-                    });
-                },
-            );
+            OctoPrint.simpleApiCommand("bambucam", "harvest_ipcam", {}).fail(function () {
+                // The request itself failed to even start the harvest;
+                // don't leave a toast implying one is running.
+                self._hideHarvestToast();
+                new PNotify({
+                    title: "BambuCam",
+                    text: gettext("Request failed."),
+                    type: "error",
+                    hide: true,
+                });
+            });
         };
 
         /**
@@ -1853,8 +1809,7 @@ $(function () {
         self._rawError = function (resp) {
             new PNotify({
                 title: "BambuCam",
-                text:
-                    gettext("Action failed: ") + ((resp && resp.reason) || ""),
+                text: gettext("Action failed: ") + ((resp && resp.reason) || ""),
                 type: "error",
                 hide: true,
             });
@@ -1966,9 +1921,7 @@ $(function () {
             var got = data.got || 0;
             var want = data.want || 0;
             var progress =
-                want > 0
-                    ? " (" + got + "/" + want + " " + gettext("chunks") + ")"
-                    : "";
+                want > 0 ? " (" + got + "/" + want + " " + gettext("chunks") + ")" : "";
             if (data.reason === "no_space") {
                 return gettext("Not enough disk space for the raw chunks.");
             }
@@ -1983,9 +1936,8 @@ $(function () {
                 );
             }
             return (
-                gettext(
-                    "Chunks not secured — fetch from printer in the Raw Files tab.",
-                ) + progress
+                gettext("Chunks not secured — fetch from printer in the Raw Files tab.") +
+                progress
             );
         };
 
@@ -2041,10 +1993,7 @@ $(function () {
                     // while the tab was closed), the "Copy in progress" banner
                     // clears but the list would otherwise stay stale/empty.
                     // Flush the deferred refresh, or refresh anyway on the edge.
-                    if (
-                        !p.busy &&
-                        (self._timelapseRefreshDeferred || wasBusy)
-                    ) {
+                    if (!p.busy && (self._timelapseRefreshDeferred || wasBusy)) {
                         self._timelapseRefreshDeferred = false;
                         self._hideHarvestToast();
                         self._hideAutoSyncToast();
@@ -2080,10 +2029,7 @@ $(function () {
         var tipH = tip.offsetHeight;
         var margin = 8;
         var left = anchorX - tipW / 2;
-        left = Math.max(
-            margin,
-            Math.min(left, window.innerWidth - tipW - margin),
-        );
+        left = Math.max(margin, Math.min(left, window.innerWidth - tipW - margin));
         var top = rect.top - tipH - 10;
         var below = top < margin;
         if (below) top = rect.bottom + 10;
