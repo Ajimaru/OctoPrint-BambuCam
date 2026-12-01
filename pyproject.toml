@@ -42,9 +42,7 @@ bambucam = "octoprint_bambucam"
 Homepage = "https://github.com/ajimaru/OctoPrint-BambuCam"
 
 [project.optional-dependencies]
-develop = [
-    "go-task-bin"
-]
+develop = []
 test = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
@@ -81,7 +79,6 @@ ignore = [
     ".pytest_cache",
     ".ideas",
     ".vscode",
-    ".development",
     ".logs",
     ".cache",
     ".codacy",
@@ -97,7 +94,6 @@ ignore-paths = [
     "^dist/.*$",
     "^site/.*$",
     "^node_modules/.*$",
-    "^\\.development/.*$",
     "^\\.codacy/.*$",
     "^octoprint_bambucam/vendor/.*$",
 ]
@@ -125,7 +121,6 @@ extend-exclude = '''
   | \.pytest_cache
   | \.ideas
   | \.vscode
-  | \.development
   | \.logs
   | \.cache
   | \.codacy
@@ -150,7 +145,6 @@ extend-exclude = [
     ".pytest_cache",
     ".ideas",
     ".vscode",
-    ".development",
     ".logs",
     ".cache",
     ".codacy",
@@ -172,7 +166,6 @@ extend_skip_glob = [
     ".pytest_cache/*",
     ".ideas/*",
     ".vscode/*",
-    ".development/*",
     ".logs/*",
     ".cache/*",
     ".codacy/*",

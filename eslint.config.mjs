@@ -13,7 +13,6 @@ export default [
       ".pytest_cache/**",
       ".ideas/**",
       ".vscode/**",
-      ".development/**",
       ".logs/**",
       ".cache/**",
       ".codacy/**",

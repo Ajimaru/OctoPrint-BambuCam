@@ -27,7 +27,6 @@ dist/
 
 # Project working dirs
 .ideas/
-.development/
 .logs/
 .codacy/
 

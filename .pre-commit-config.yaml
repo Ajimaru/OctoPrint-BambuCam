@@ -124,7 +124,7 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell # Spelling checker for source files and docs
-        exclude: ^(src/octoprint/vendor/|tests/static/js/lib|tests/util/_files|tests/playwright|scripts/|translations/|bambucam/translations/|\.development/)
+        exclude: ^(src/octoprint/vendor/|tests/static/js/lib|tests/util/_files|tests/playwright|scripts/|translations/|bambucam/translations/)
 
   - repo: local
     hooks:

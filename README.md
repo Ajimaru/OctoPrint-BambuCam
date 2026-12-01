@@ -347,9 +347,10 @@ AGPL-3.0-or-later — see [LICENSE](LICENSE) for details.
 
 This plugin bundles
 [`webcam.py` from webcamd-bambu](https://github.com/disconn3ct/webcamd-bambu)
-(`bambu` branch), licensed under **GPL-3.0**. See [AUTHORS.md](AUTHORS.md) for
-the full upstream author list and [CHANGELOG.md](CHANGELOG.md) for release
-history.
+(`bambu` branch), licensed under **GPL-3.0**. See
+[UPSTREAM.md](octoprint_bambucam/vendor/webcamd_bambu/UPSTREAM.md) for the
+pinned upstream commit and local patches, [Credits](#credits) for the upstream
+authors and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Support
 
@@ -368,8 +369,10 @@ systeminfo bundle when opening a bug report.
 - **Development**: Built following
   [OctoPrint Plugin Guidelines](https://docs.octoprint.org/en/main/plugins/index.html)
 - **Upstream daemon**: [webcamd-bambu](https://github.com/disconn3ct/webcamd-bambu)
-  by Igor Maculan, Christopher RYU, Shell Shrader, disconn3ct (SMS)
-- **Contributors**: See [AUTHORS.md](AUTHORS.md)
+  by Igor Maculan (original author), Christopher RYU (fixes), Shell Shrader
+  (refactor & threading optimizations) and disconn3ct (SMS; Bambu camera
+  streaming, repo maintainer)
+- **Author and maintainer**: [Ajimaru](https://github.com/Ajimaru)
 
 ## 100% Badge Coverage
 

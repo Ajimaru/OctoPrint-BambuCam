@@ -33,8 +33,9 @@ cd "$REPO_ROOT"
 
 COMPILE_SCRIPT="$REPO_ROOT/.development/compile_translations.sh"
 if [[ ! -f "$COMPILE_SCRIPT" ]]; then
-    echo "ERROR: $COMPILE_SCRIPT not found." >&2
-    exit 1
+    # Devkit is gone; the i18n CI workflow still checks catalog sync.
+    echo "NOTE: $COMPILE_SCRIPT not found; skipping translation sync." >&2
+    exit 0
 fi
 
 VENV_PYTHON="$REPO_ROOT/.venv/bin/python3"

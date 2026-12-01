@@ -13,6 +13,8 @@ import os
 import threading
 import urllib.parse
 import urllib.request
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Optional
 
 import flask
@@ -22,7 +24,6 @@ from octoprint.schema.webcam import RatioEnum, Webcam, WebcamCompatibility
 from octoprint.webcams import WebcamNotAbleToTakeSnapshotException
 
 from . import bambu_connector, connector_led, render_presets
-from ._version import VERSION as _PLUGIN_VERSION
 from .auto_led import AutoLedMixin
 from .autosync import AutoSyncMixin
 from .daemon import WebcamdManager
@@ -44,6 +45,12 @@ if TYPE_CHECKING:
     from octoprint.plugin import PluginSettings
     from octoprint.plugin.core import PluginManager
     from octoprint.printer import PrinterInterface
+
+# Version lives in pyproject.toml; read it back from the package metadata.
+try:
+    _PLUGIN_VERSION = _pkg_version("BambuCam")
+except PackageNotFoundError:
+    _PLUGIN_VERSION = "0.0.0+unknown"
 
 
 # settings keys that require a daemon restart when changed
