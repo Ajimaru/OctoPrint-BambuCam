@@ -19,7 +19,7 @@
 [![Made with Love][badge-love]](https://github.com/Ajimaru/OctoPrint-BambuCam)
 
 [badge-license]: https://img.shields.io/github/license/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=gnu&logoColor=white
-[badge-python]: https://img.shields.io/badge/python-3.9%2B-blue.svg?style=flat-square&logo=python&logoColor=white
+[badge-python]: https://img.shields.io/badge/python-3.9--3.15-blue.svg?style=flat-square&logo=python&logoColor=white
 [badge-octoprint]: https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue.svg?style=flat-square&logo=octoprint&logoColor=white
 [badge-release]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=github&logoColor=white
 [badge-prerelease]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?include_prereleases&label=prerelease&style=flat-square&logo=github&logoColor=white
@@ -428,7 +428,7 @@ systeminfo bundle when opening a bug report.
 [b-latest]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=github&logoColor=white
 [b-dl]: https://img.shields.io/github/downloads/Ajimaru/OctoPrint-BambuCam/total.svg?style=flat-square&logo=github&logoColor=white
 [b-pre]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&include_prereleases&label=pre-release&logo=github&logoColor=white
-[b-py]: https://img.shields.io/badge/python-3.9%2B-blue.svg?style=flat-square&logo=python&logoColor=white
+[b-py]: https://img.shields.io/badge/python-3.9--3.15-blue.svg?style=flat-square&logo=python&logoColor=white
 [b-op]: https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue.svg?style=flat-square&logo=octoprint&logoColor=white
 [b-maint]: https://img.shields.io/maintenance/yes/2026?style=flat-square&logo=github&logoColor=white
 
