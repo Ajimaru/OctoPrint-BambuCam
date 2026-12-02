@@ -21,7 +21,7 @@ Bump it there before tagging.
    git push origin v0.1.0
    ```
 
-4. The `release` workflow (`.github/workflows/release.yml`) builds the wheel and
+4. The `release` workflow (`.github/workflows/release.yaml`) builds the wheel and
    sdist and attaches them to the GitHub Release, plus a versioned source zip
    (`OctoPrint-BambuCam-<version>.zip`) and a stable
    `OctoPrint-BambuCam-latest.zip`.
