@@ -1,24 +1,23 @@
-# Pull Request Template
+## What does this change?
 
-## Description
+<!-- A short description of the change. If a linked issue already covers it, just link it. -->
 
-<!-- What does this PR do and why? -->
-
-## Related issues
-
-<!-- Closes #... / Fixes #... -->
+Closes #
 
 ## Type of change
 
 - [ ] Bug fix
 - [ ] New feature
-- [ ] Documentation update
-- [ ] Refactor / cleanup
-- [ ] Security fix
-- [ ] CI / tooling
+- [ ] Documentation
+- [ ] Refactoring / maintenance
+- [ ] CI
+
+## How was it tested?
+
+<!-- Which OctoPrint version, which printer model, and what you checked. -->
 
 ## Checklist
 
-- [ ] Tests added or updated
-- [ ] Documentation updated (README, docstrings)
-- [ ] Pre-commit hooks pass locally (`pre-commit run --all-files`)
+- [ ] Existing settings keep working, or the change explains what users need to do
+- [ ] README and docs updated, if the change affects them
+- [ ] Translations updated with `pybabel` (extract, update, compile), if UI strings changed

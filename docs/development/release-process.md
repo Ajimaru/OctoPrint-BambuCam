@@ -5,9 +5,10 @@ points users at `releases/latest`.
 
 ## Versioning
 
-The project follows [SemVer](https://semver.org/). The version is derived at
-build time (`octoprint_bambucam/_version.py`) and surfaced through
-`get_update_information()` as `displayVersion`.
+The project follows [SemVer](https://semver.org/). The version lives only in
+`pyproject.toml`; the plugin reads it back from the installed package metadata
+and surfaces it through `get_update_information()` as `displayVersion`.
+Bump it there before tagging.
 
 ## Steps
 

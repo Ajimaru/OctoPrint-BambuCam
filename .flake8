@@ -14,7 +14,6 @@ extend-exclude =
     .pytest_cache,
     .ideas,
     .vscode,
-    .development,
     .logs,
     .cache,
     .codacy,

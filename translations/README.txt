@@ -1,24 +1,22 @@
-Your plugin's translations will reside here. The provided Taskfile supports a
-couple of additional commands to make managing your translations easier:
+Your plugin's translations reside here. They are managed with pybabel (Babel)
+directly; run the commands from the repository root.
 
-go-task babel-extract
-    Extracts any translateable messages (marked with Jinja's `_("...")` or
-    JavaScript's `gettext("...")`) and creates the initial `messages.pot` file.
-go-task babel-refresh
-    Reruns extraction and updates the `messages.pot` file.
-go-task babel-new -- <locale>
-    Creates a new translation folder for locale `<locale>`.
-go-task babel-compile
-    Compiles the translations into `mo` files, ready to be used within
-    OctoPrint.
+Extract translatable strings into the template (messages.pot):
+    pybabel extract -F babel.cfg -o translations/messages.pot \
+        --msgid-bugs-address=i18n@octoprint.org \
+        --copyright-holder="The OctoPrint Project" .
 
-If you want to bundle translations with your plugin, create a new folder
-`octoprint_bambucam/translations`. When that folder exists,
-an additional command becomes available:
+Create a new locale catalog (e.g. de):
+    pybabel init -i translations/messages.pot -d translations -l de
 
-go-task babel-bundle
-    Moves the translations for the locales defined in Taskfile.yml to
-    octoprint_bambucam/translations,
-    effectively bundling them with your plugin. This is interesting for languages
-    you can guarantee to keep up to date yourself with each new release of your
-    plugin.
+Update an existing catalog after the template changed:
+    pybabel update -i translations/messages.pot -d translations -l de
+
+Compile catalogs into the .mo files OctoPrint loads at runtime:
+    pybabel compile -d translations -l de
+
+To bundle a translation with the plugin, the compiled catalog must also live
+under octoprint_bambucam/translations/<locale>/LC_MESSAGES/:
+    mkdir -p octoprint_bambucam/translations/de/LC_MESSAGES
+    cp translations/de/LC_MESSAGES/messages.mo \
+       octoprint_bambucam/translations/de/LC_MESSAGES/

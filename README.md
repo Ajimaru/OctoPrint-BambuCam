@@ -19,7 +19,7 @@
 [![Made with Love][badge-love]](https://github.com/Ajimaru/OctoPrint-BambuCam)
 
 [badge-license]: https://img.shields.io/github/license/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=gnu&logoColor=white
-[badge-python]: https://img.shields.io/badge/python-3.9%2B-blue.svg?style=flat-square&logo=python&logoColor=white
+[badge-python]: https://img.shields.io/badge/python-3.9--3.15-blue.svg?style=flat-square&logo=python&logoColor=white
 [badge-octoprint]: https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue.svg?style=flat-square&logo=octoprint&logoColor=white
 [badge-release]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=github&logoColor=white
 [badge-prerelease]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?include_prereleases&label=prerelease&style=flat-square&logo=github&logoColor=white
@@ -347,9 +347,10 @@ AGPL-3.0-or-later — see [LICENSE](LICENSE) for details.
 
 This plugin bundles
 [`webcam.py` from webcamd-bambu](https://github.com/disconn3ct/webcamd-bambu)
-(`bambu` branch), licensed under **GPL-3.0**. See [AUTHORS.md](AUTHORS.md) for
-the full upstream author list and [CHANGELOG.md](CHANGELOG.md) for release
-history.
+(`bambu` branch), licensed under **GPL-3.0**. See
+[UPSTREAM.md](octoprint_bambucam/vendor/webcamd_bambu/UPSTREAM.md) for the
+pinned upstream commit and local patches, [Credits](#credits) for the upstream
+authors and [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Support
 
@@ -368,8 +369,10 @@ systeminfo bundle when opening a bug report.
 - **Development**: Built following
   [OctoPrint Plugin Guidelines](https://docs.octoprint.org/en/main/plugins/index.html)
 - **Upstream daemon**: [webcamd-bambu](https://github.com/disconn3ct/webcamd-bambu)
-  by Igor Maculan, Christopher RYU, Shell Shrader, disconn3ct (SMS)
-- **Contributors**: See [AUTHORS.md](AUTHORS.md)
+  by Igor Maculan (original author), Christopher RYU (fixes), Shell Shrader
+  (refactor & threading optimizations) and disconn3ct (SMS; Bambu camera
+  streaming, repo maintainer)
+- **Author and maintainer**: [Ajimaru](https://github.com/Ajimaru)
 
 ## 100% Badge Coverage
 
@@ -381,15 +384,9 @@ systeminfo bundle when opening a bug report.
 
 [![CI][b-ci]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/ci.yml?query=branch%3Amain)
 [![Docs workflow][b-docs]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/docs.yml?query=branch%3Amain)
-[![i18n][b-i18n]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/i18n.yml?query=branch%3Amain)
-[![Lint][b-lint]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/lint.yml?query=branch%3Amain)
-[![Bandit SARIF][b-bandit]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/bandit-sarif.yml?query=branch%3Amain)
 
 [b-ci]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white
 [b-docs]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/docs.yml?branch=main&style=flat-square&label=docs&logo=githubactions&logoColor=white
-[b-i18n]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/i18n.yml?branch=main&style=flat-square&label=i18n&logo=githubactions&logoColor=white
-[b-lint]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/lint.yml?branch=main&style=flat-square&label=Lint&logo=githubactions&logoColor=white
-[b-bandit]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/bandit-sarif.yml?branch=main&style=flat-square&label=Bandit%20SARIF&logo=githubactions&logoColor=white
 
 ### 🧪 2. Code Quality & Formatting
 
@@ -431,7 +428,7 @@ systeminfo bundle when opening a bug report.
 [b-latest]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=github&logoColor=white
 [b-dl]: https://img.shields.io/github/downloads/Ajimaru/OctoPrint-BambuCam/total.svg?style=flat-square&logo=github&logoColor=white
 [b-pre]: https://img.shields.io/github/v/release/Ajimaru/OctoPrint-BambuCam?style=flat-square&include_prereleases&label=pre-release&logo=github&logoColor=white
-[b-py]: https://img.shields.io/badge/python-3.9%2B-blue.svg?style=flat-square&logo=python&logoColor=white
+[b-py]: https://img.shields.io/badge/python-3.9--3.15-blue.svg?style=flat-square&logo=python&logoColor=white
 [b-op]: https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue.svg?style=flat-square&logo=octoprint&logoColor=white
 [b-maint]: https://img.shields.io/maintenance/yes/2026?style=flat-square&logo=github&logoColor=white
 

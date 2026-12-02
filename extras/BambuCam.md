@@ -38,7 +38,7 @@ featuredimage: /assets/img/plugins/BambuCam/stream.png
 # Compatibility
 
 compatibility:
-  # OctoPrint 1.10.0 and up (matches the CI smoke matrix and dependency).
+  # OctoPrint 1.10.0 and up (checked by __plugin_check__).
   octoprint:
     - 1.10.0
 
@@ -48,8 +48,8 @@ compatibility:
     - macos
     - freebsd
 
-  # Tested on Python 3.9 through 3.13 (see CI matrix).
-  python: ">=3.9,<4"
+  # Tested on Python 3.9 through 3.15 (see CI matrix).
+  python: ">=3.9,<3.16"
 
 attributes:
 ---

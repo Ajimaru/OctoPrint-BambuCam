@@ -115,8 +115,7 @@ repos:
     rev: 4.4.0
     hooks:
       - id: lessc # Compile and minify LESS files for frontend styles
-        args:
-          ["--wrapper-quiet", "--clean-css=--s1 --advanced --compatibility=ie8"]
+        args: ["--wrapper-quiet", "--clean-css=--s1 --advanced --compatibility=ie8"]
         additional_dependencies: ["less-plugin-clean-css"]
         files: ^bambucam/static/less/.*\\.less$
 
@@ -124,7 +123,7 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell # Spelling checker for source files and docs
-        exclude: ^(src/octoprint/vendor/|tests/static/js/lib|tests/util/_files|tests/playwright|scripts/|translations/|bambucam/translations/|\.development/)
+        exclude: ^(src/octoprint/vendor/|tests/static/js/lib|tests/util/_files|tests/playwright|scripts/|translations/|bambucam/translations/)
 
   - repo: local
     hooks:

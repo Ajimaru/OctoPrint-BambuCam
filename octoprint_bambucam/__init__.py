@@ -13,16 +13,21 @@ import os
 import threading
 import urllib.parse
 import urllib.request
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Optional
 
 import flask
 import octoprint.plugin
 from octoprint.access.permissions import Permissions
 from octoprint.schema.webcam import RatioEnum, Webcam, WebcamCompatibility
+from octoprint.util.version import (
+    get_octoprint_version_string,
+    is_octoprint_compatible,
+)
 from octoprint.webcams import WebcamNotAbleToTakeSnapshotException
 
 from . import bambu_connector, connector_led, render_presets
-from ._version import VERSION as _PLUGIN_VERSION
 from .auto_led import AutoLedMixin
 from .autosync import AutoSyncMixin
 from .daemon import WebcamdManager
@@ -44,6 +49,12 @@ if TYPE_CHECKING:
     from octoprint.plugin import PluginSettings
     from octoprint.plugin.core import PluginManager
     from octoprint.printer import PrinterInterface
+
+# Version lives in pyproject.toml; read it back from the package metadata.
+try:
+    _PLUGIN_VERSION = _pkg_version("BambuCam")
+except PackageNotFoundError:
+    _PLUGIN_VERSION = "0.0.0+unknown"
 
 
 # settings keys that require a daemon restart when changed
@@ -1066,13 +1077,31 @@ class BambucamPlugin(
         )
 
 
+# Minimum OctoPrint, checked here instead of a pip requirement, which could
+# upgrade the host's OctoPrint.
+OCTOPRINT_COMPAT = ">=1.10.0"
+
+
+def __plugin_check__():
+    """Keep the plugin off OctoPrint versions it does not support."""
+    if is_octoprint_compatible(OCTOPRINT_COMPAT):
+        return True
+    logging.getLogger("octoprint.plugins.bambucam").error(
+        "BambuCam requires OctoPrint %s, but this is OctoPrint %s. "
+        "The plugin will not be loaded. Please update OctoPrint.",
+        OCTOPRINT_COMPAT,
+        get_octoprint_version_string(),
+    )
+    return False
+
+
 __plugin_name__ = "BambuCam"
 __plugin_version__ = _PLUGIN_VERSION
 __plugin_author__ = "Ajimaru"
 __plugin_url__ = "https://github.com/Ajimaru/OctoPrint-BambuCam"
 __plugin_description__ = "Bambu Lab camera stream integration for OctoPrint"
 __plugin_license__ = "AGPL-3.0-or-later"
-__plugin_pythoncompat__ = ">=3.9,<4"
+__plugin_pythoncompat__ = ">=3.9,<3.16"
 __plugin_implementation__ = BambucamPlugin()
 __plugin_hooks__ = {
     "octoprint.plugin.softwareupdate.check_config": (
