@@ -1,24 +1,19 @@
-# Pull Request Template
+## What and why
 
-## Description
-
-<!-- What does this PR do and why? -->
-
-## Related issues
-
-<!-- Closes #... / Fixes #... -->
+<!-- What changes and why. Link the issue if there is one: Closes #123 -->
 
 ## Type of change
 
 - [ ] Bug fix
 - [ ] New feature
-- [ ] Documentation update
-- [ ] Refactor / cleanup
-- [ ] Security fix
-- [ ] CI / tooling
+- [ ] Breaking change
+- [ ] Documentation
+- [ ] Maintenance (refactoring, CI, dependencies)
+
+## How was it tested?
+
+<!-- OctoPrint version, your setup (printer, connection, OS), and what you checked. -->
 
 ## Checklist
 
-- [ ] Tests added or updated
-- [ ] Documentation updated (README, docstrings)
-- [ ] Pre-commit hooks pass locally (`pre-commit run --all-files`)
+- [ ] New UI strings translated (de)
