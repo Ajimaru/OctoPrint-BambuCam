@@ -115,9 +115,7 @@ class IpcamSyncMixin:
         if not self._settings.get_boolean(["auto_download_ipcam"]):
             return
         if event == Events.PRINT_STARTED:
-            threading.Thread(
-                target=self._snapshot_ipcam_baseline, daemon=True
-            ).start()
+            threading.Thread(target=self._snapshot_ipcam_baseline, daemon=True).start()
 
     def _run_ipcam_harvest(self, payload, cancel) -> None:
         """Stage 3 of the post-print pipeline: diff ``/ipcam`` and download.
@@ -472,9 +470,7 @@ class IpcamSyncMixin:
         dates = self._settings.get(["print_dates"]) or {}
         if not jobs:
             return None
-        best_name = max(
-            jobs, key=lambda name: dates.get(name, ""), default=None
-        )
+        best_name = max(jobs, key=lambda name: dates.get(name, ""), default=None)
         return jobs.get(best_name) if best_name else None
 
     def _notify_download(self, print_id, state, **extra) -> None:

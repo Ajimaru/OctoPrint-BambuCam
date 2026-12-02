@@ -23,7 +23,6 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 # editable install with dev + test extras
 pip install -e ".[develop]"
 pip install pytest pytest-cov pre-commit
-npm install --no-save              # ESLint / Prettier / jsdoc2md
 
 pre-commit install
 ```

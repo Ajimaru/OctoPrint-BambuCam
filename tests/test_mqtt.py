@@ -138,9 +138,7 @@ class TestErrors:
         assert exc.value.reason == "unreachable"
 
     def test_connect_oserror_unreachable(self, logger, monkeypatch):
-        _patch_client(
-            monkeypatch, FakeClient(connect_raises=OSError("no route"))
-        )
+        _patch_client(monkeypatch, FakeClient(connect_raises=OSError("no route")))
         with pytest.raises(MqttError) as exc:
             _make(logger).set_chamber_light(True)
         assert exc.value.reason == "unreachable"
@@ -189,11 +187,7 @@ class TestNoAccessCodeLeak:
 
 class TestLightStateFromReport:
     def test_on_under_system_group(self):
-        report = {
-            "system": {
-                "lights_report": [{"node": "chamber_light", "mode": "on"}]
-            }
-        }
+        report = {"system": {"lights_report": [{"node": "chamber_light", "mode": "on"}]}}
         assert _light_state_from_report(report) is True
 
     def test_off_under_print_group(self):
@@ -208,9 +202,7 @@ class TestLightStateFromReport:
         assert _light_state_from_report(report) is False
 
     def test_no_light_info_returns_none(self):
-        assert (
-            _light_state_from_report({"print": {"gcode_state": "IDLE"}}) is None
-        )
+        assert _light_state_from_report({"print": {"gcode_state": "IDLE"}}) is None
 
     def test_non_dict_returns_none(self):
         assert _light_state_from_report("nope") is None
@@ -273,11 +265,7 @@ class TestMonitor:
         mon = _monitor(logger, changes)
         mon.start()
         client.feed_report(
-            {
-                "system": {
-                    "lights_report": [{"node": "chamber_light", "mode": "on"}]
-                }
-            }
+            {"system": {"lights_report": [{"node": "chamber_light", "mode": "on"}]}}
         )
         assert mon.current_state() is True
         assert changes == [True]
@@ -287,11 +275,7 @@ class TestMonitor:
         changes = []
         mon = _monitor(logger, changes)
         mon.start()
-        on = {
-            "system": {
-                "lights_report": [{"node": "chamber_light", "mode": "on"}]
-            }
-        }
+        on = {"system": {"lights_report": [{"node": "chamber_light", "mode": "on"}]}}
         client.feed_report(on)
         client.feed_report(on)  # same → no second callback
         assert changes == [True]
@@ -305,9 +289,7 @@ class TestMonitor:
         assert mon.current_state() is None
         assert not changes
 
-    def test_set_chamber_light_publishes_over_connection(
-        self, logger, monkeypatch
-    ):
+    def test_set_chamber_light_publishes_over_connection(self, logger, monkeypatch):
         client = _patch_client(monkeypatch, MonitorFakeClient())
         mon = _monitor(logger, [])
         mon.start()
@@ -344,9 +326,7 @@ class TestMonitor:
         mon.stop()  # second call must not raise
 
     def test_connect_oserror_unreachable(self, logger, monkeypatch):
-        _patch_client(
-            monkeypatch, MonitorFakeClient(connect_raises=OSError("down"))
-        )
+        _patch_client(monkeypatch, MonitorFakeClient(connect_raises=OSError("down")))
         mon = _monitor(logger, [])
         with pytest.raises(MqttError) as exc:
             mon.start()
@@ -385,11 +365,7 @@ class TestMonitor:
         mon.start()
         # the loop must survive a throwing callback
         client.feed_report(
-            {
-                "system": {
-                    "lights_report": [{"node": "chamber_light", "mode": "on"}]
-                }
-            }
+            {"system": {"lights_report": [{"node": "chamber_light", "mode": "on"}]}}
         )
         assert mon.current_state() is True
 
@@ -401,7 +377,5 @@ class TestMonitor:
             def disconnect(self):
                 raise RuntimeError("no")
 
-        mon = BambuMqttMonitor(
-            logger, "h", "c", "SER1", on_change=lambda _s: None
-        )
+        mon = BambuMqttMonitor(logger, "h", "c", "SER1", on_change=lambda _s: None)
         mon._teardown(cast(Any, AngryClient()))  # must not raise

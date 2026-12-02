@@ -120,9 +120,7 @@ class AutoLedMixin:
                 return
             self._auto_led_overridden = True
             self._cancel_auto_led()
-            self._logger.debug(
-                "auto-LED: manual toggle during a print takes precedence"
-            )
+            self._logger.debug("auto-LED: manual toggle during a print takes precedence")
         # a UI click must never fail because the automation bookkeeping did
         except Exception:  # noqa: BLE001  # pylint: disable=broad-except
             self._logger.exception("could not record manual LED toggle")
@@ -148,9 +146,7 @@ class AutoLedMixin:
                 self._auto_led_cancel.set()
                 self._auto_led_cancel = None
 
-    def _auto_led_worker(
-        self, on: bool, delay: int, cancel: threading.Event
-    ) -> None:
+    def _auto_led_worker(self, on: bool, delay: int, cancel: threading.Event) -> None:
         """Wait out the delay, then drive the light (unless superseded)."""
         try:
             self._logger.debug(
@@ -170,8 +166,7 @@ class AutoLedMixin:
                 # The user may have grabbed the light while we were waiting.
                 if not on and self._auto_led_overridden:
                     self._logger.debug(
-                        "auto-LED: light was toggled by hand, "
-                        "skipping the switch off"
+                        "auto-LED: light was toggled by hand, skipping the switch off"
                     )
                     return
                 if not self._auto_led_wanted(on):
@@ -187,9 +182,7 @@ class AutoLedMixin:
                     reason,
                 )
                 return
-            self._logger.info(
-                "auto-LED: light switched %s", "on" if on else "off"
-            )
+            self._logger.info("auto-LED: light switched %s", "on" if on else "off")
             self._push_auto_led_state(on)
         # a background trigger must never crash the event thread
         except (OSError, RuntimeError, ValueError):

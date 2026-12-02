@@ -115,10 +115,10 @@ $(function () {
         self.rawLoading = ko.observable(false);
         self._rawLoaded = false;
         self.presetList = [
-            { value: "fast_720p", label: "Fast 720p" },
-            { value: "medium_1080p", label: "Medium 1080p" },
-            { value: "quality_1080p", label: "Quality 1080p" },
-            { value: "original", label: "Original (slow)" },
+            {value: "fast_720p", label: "Fast 720p"},
+            {value: "medium_1080p", label: "Medium 1080p"},
+            {value: "quality_1080p", label: "Quality 1080p"},
+            {value: "original", label: "Original (slow)"}
         ];
         /** Human label for a preset key, falling back to the key itself. */
         self._presetLabel = function (value) {
@@ -237,7 +237,7 @@ $(function () {
                 },
                 size_desc: function (a, b) {
                     return (b.size || 0) - (a.size || 0);
-                },
+                }
             }[sort];
             return cmp ? files.sort(cmp) : files;
         });
@@ -275,7 +275,7 @@ $(function () {
                 self.timelapseFiles().forEach(function (f) {
                     f.selected(value);
                 });
-            },
+            }
         });
 
         /**
@@ -340,7 +340,7 @@ $(function () {
                 thumbOk: ko.observable(true),
                 // transfer-rate tracking for the ETA (set on progress events)
                 _etaStart: 0,
-                _etaStartBytes: 0,
+                _etaStartBytes: 0
             };
             row.sizeText = ko.pureComputed(function () {
                 return self._humanSize(row.size);
@@ -516,7 +516,7 @@ $(function () {
                 size: f.size,
                 converting: ko.observable(false),
                 convertProgress: ko.observable(0),
-                rowError: ko.observable(""),
+                rowError: ko.observable("")
             };
             row.sizeText = ko.pureComputed(function () {
                 return self._humanSize(row.size);
@@ -537,7 +537,7 @@ $(function () {
                     if (response.ok) {
                         self.localAvi((response.files || []).map(self._makeLocalRow));
                     }
-                },
+                }
             );
         };
 
@@ -553,7 +553,7 @@ $(function () {
                 }
             });
             OctoPrint.simpleApiCommand("bambucam", "convert_local_avi", {
-                names: names,
+                names: names
             })
                 .done(function (response) {
                     if (!response.ok) {
@@ -578,7 +578,7 @@ $(function () {
             self._startConvert(
                 self.localAvi().map(function (r) {
                     return r.name;
-                }),
+                })
             );
         };
 
@@ -596,7 +596,7 @@ $(function () {
                 row._etaStart = 0;
                 row._etaStartBytes = 0;
             });
-            OctoPrint.simpleApiCommand("bambucam", command, { names: names })
+            OctoPrint.simpleApiCommand("bambucam", command, {names: names})
                 .done(function (response) {
                     if (!response.ok) {
                         self.opRunning(false);
@@ -617,13 +617,13 @@ $(function () {
                 busy: gettext("An operation is already running."),
                 printing: gettext("Not available while a print is running."),
                 bad_name: gettext("No valid files selected."),
-                error: gettext("Request failed."),
+                error: gettext("Request failed.")
             };
             new PNotify({
                 title: "BambuCam",
                 text: messages[reason] || reason,
                 type: "error",
-                hide: true,
+                hide: true
             });
         };
 
@@ -639,11 +639,11 @@ $(function () {
                 title: gettext("Converting timelapse"),
                 text: gettext(
                     "Re-encoding the video to .mp4. This can take a while and " +
-                        "may slow down the printer/host until it is done.",
+                        "may slow down the printer/host until it is done."
                 ),
                 type: "notice",
                 hide: false,
-                icon: "fa fa-spinner fa-spin",
+                icon: "fa fa-spinner fa-spin"
             });
         };
 
@@ -669,11 +669,11 @@ $(function () {
                 text: gettext(
                     "Fetching raw footage from printer… This can take " +
                         "several minutes and may slow down the printer's " +
-                        "touchscreen until it is done.",
+                        "touchscreen until it is done."
                 ),
                 type: "info",
                 hide: false,
-                icon: "fa fa-download",
+                icon: "fa fa-download"
             });
         };
 
@@ -697,7 +697,7 @@ $(function () {
                 text: text,
                 type: "info",
                 hide: false,
-                icon: "fa fa-copy",
+                icon: "fa fa-copy"
             });
         };
 
@@ -726,7 +726,7 @@ $(function () {
             }
             var message =
                 gettext(
-                    "The following files were already copied and will be saved again as a numbered copy:",
+                    "The following files were already copied and will be saved again as a numbered copy:"
                 ) +
                 "\n\n" +
                 dupes.join("\n") +
@@ -738,7 +738,7 @@ $(function () {
                 proceed: gettext("Copy again"),
                 onproceed: function () {
                     self._startOp("copy_timelapses");
-                },
+                }
             });
         };
 
@@ -767,7 +767,7 @@ $(function () {
         self._confirmDestructive = function (title, names, onConfirm) {
             var message =
                 gettext(
-                    "This deletes the following files from the printer SD card and cannot be undone:",
+                    "This deletes the following files from the printer SD card and cannot be undone:"
                 ) +
                 "\n\n" +
                 names.join("\n");
@@ -775,7 +775,7 @@ $(function () {
                 title: title,
                 message: message,
                 proceed: gettext("Proceed"),
-                onproceed: onConfirm,
+                onproceed: onConfirm
             });
         };
 
@@ -806,7 +806,7 @@ $(function () {
                     title: "BambuCam",
                     text: parts.join(", ") || gettext("Done."),
                     type: s.skipped ? "notice" : "success",
-                    hide: true,
+                    hide: true
                 });
                 // a copy may have left a .avi behind (transcode off/skipped)
                 self.refreshLocalAvi();
@@ -863,7 +863,7 @@ $(function () {
                 name_conflict: gettext("Name conflict"),
                 network: gettext("Transfer failed"),
                 connection_lost: gettext("Connection lost"),
-                transcode_failed: gettext("Conversion failed"),
+                transcode_failed: gettext("Conversion failed")
             };
             return messages[reason] || reason || gettext("Failed");
         };
@@ -885,7 +885,7 @@ $(function () {
                     title: "BambuCam",
                     text: parts.join(", ") || gettext("Done."),
                     type: s.skipped ? "notice" : "success",
-                    hide: true,
+                    hide: true
                 });
                 self.refreshLocalAvi();
                 return;
@@ -918,10 +918,10 @@ $(function () {
             var text =
                 data.action === "move"
                     ? gettext(
-                          "Print finished — automatically moving %d new timelapse(s) from the printer.",
+                          "Print finished — automatically moving %d new timelapse(s) from the printer."
                       )
                     : gettext(
-                          "Print finished — automatically copying %d new timelapse(s) from the printer.",
+                          "Print finished — automatically copying %d new timelapse(s) from the printer."
                       );
             // Persistent: the copy + .avi→.mp4 transcode can take a while, so
             // keep the toast up until the pipeline finishes (removed on the
@@ -936,7 +936,7 @@ $(function () {
             var messages = {
                 transcode_failed: gettext("Copied, but .avi→.mp4 conversion failed"),
                 no_ffmpeg: gettext("Copied as .avi (ffmpeg not configured in OctoPrint)"),
-                printing: gettext("Copied as .avi (conversion skipped while printing)"),
+                printing: gettext("Copied as .avi (conversion skipped while printing)")
             };
             return messages[reason] || reason;
         };
@@ -1116,7 +1116,7 @@ $(function () {
                     if (r && (r.led_on === true || r.led_on === false)) {
                         self.ledOn(r.led_on);
                     }
-                },
+                }
             );
         };
 
@@ -1166,10 +1166,10 @@ $(function () {
                 new PNotify({
                     title: gettext("BambuCam"),
                     text: gettext("Could not switch the printer light."),
-                    type: "error",
+                    type: "error"
                 });
             };
-            OctoPrint.simpleApiCommand("bambucam", "set_led", { on: target })
+            OctoPrint.simpleApiCommand("bambucam", "set_led", {on: target})
                 .done(function (response) {
                     if (!response || !response.ok) fail();
                 })
@@ -1284,7 +1284,7 @@ $(function () {
             var auto = self.connectionFieldsAuto();
             OctoPrint.simpleApiCommand("bambucam", "test_connection", {
                 hostname: auto ? self.connectorHostname() : plugin.hostname(),
-                access_code: auto ? "" : plugin.access_code(),
+                access_code: auto ? "" : plugin.access_code()
             })
                 .done(function (response) {
                     self.testResult(response.ok ? "ok" : response.reason);
@@ -1315,7 +1315,7 @@ $(function () {
                         self.infoError(
                             response.reason === "unreachable"
                                 ? gettext("Stream server not reachable. Is it running?")
-                                : response.reason,
+                                : response.reason
                         );
                     }
                 })
@@ -1511,7 +1511,7 @@ $(function () {
                     title: "BambuCam",
                     text: data.detail.error,
                     type: "error",
-                    hide: false,
+                    hide: false
                 });
             } else if (data.state === "offline") {
                 // Printer unreachable (e.g. powered off): expected, not an
@@ -1523,7 +1523,7 @@ $(function () {
                     title: "BambuCam",
                     text: gettext("Printer is offline — reconnecting automatically."),
                     type: "info",
-                    hide: true,
+                    hide: true
                 });
             } else if (data.state === "started") {
                 self.ledOnline(true); // printer reachable again
@@ -1597,9 +1597,9 @@ $(function () {
                         slot: c.slot === undefined ? null : c.slot,
                         present: !!c.present,
                         included: ko.observable(!!c.included),
-                        sizeText: self._fmtSize(c.size),
+                        sizeText: self._fmtSize(c.size)
                     };
-                }),
+                })
             };
             return row;
         };
@@ -1665,9 +1665,9 @@ $(function () {
                             printId: j.print_id,
                             preset: self._presetLabel(j.preset),
                             state: ko.observable(j.state),
-                            percent: ko.observable(j.percent || 0),
+                            percent: ko.observable(j.percent || 0)
                         };
-                    }),
+                    })
             );
         };
 
@@ -1688,7 +1688,7 @@ $(function () {
                     title: "BambuCam",
                     text: gettext("Request failed."),
                     type: "error",
-                    hide: true,
+                    hide: true
                 });
             });
         };
@@ -1710,9 +1710,9 @@ $(function () {
                         title: "BambuCam",
                         text: gettext("Request failed."),
                         type: "error",
-                        hide: true,
+                        hide: true
                     });
-                },
+                }
             );
         };
 
@@ -1732,7 +1732,7 @@ $(function () {
             OctoPrint.simpleApiCommand("bambucam", "start_render", {
                 print_id: group.printId,
                 preset: group.preset(),
-                chunks: chunks,
+                chunks: chunks
             }).done(function (resp) {
                 if (resp && resp.ok) {
                     group.rendering(true);
@@ -1754,7 +1754,7 @@ $(function () {
             });
             if (!job) return;
             OctoPrint.simpleApiCommand("bambucam", "cancel_render", {
-                jobid: job.jobid,
+                jobid: job.jobid
             });
         };
 
@@ -1765,7 +1765,7 @@ $(function () {
          */
         self.deleteGroup = function (group) {
             OctoPrint.simpleApiCommand("bambucam", "delete_group", {
-                print_id: group.printId,
+                print_id: group.printId
             }).done(function (resp) {
                 if (resp && resp.ok) {
                     self.rawGroups.remove(group);
@@ -1787,12 +1787,12 @@ $(function () {
         self.deleteChunk = function (chunk) {
             var msg = gettext(
                 "Permanently delete this chunk and its slot pair? " +
-                    "This cannot be undone.",
+                    "This cannot be undone."
             );
             if (!window.confirm(msg)) return;
             OctoPrint.simpleApiCommand("bambucam", "delete_chunks", {
                 print_id: chunk.printId,
-                chunks: [chunk.file],
+                chunks: [chunk.file]
             }).done(function (resp) {
                 if (resp && resp.ok) {
                     self.scanRaw();
@@ -1811,7 +1811,7 @@ $(function () {
                 title: "BambuCam",
                 text: gettext("Action failed: ") + ((resp && resp.reason) || ""),
                 type: "error",
-                hide: true,
+                hide: true
             });
         };
 
@@ -1871,7 +1871,7 @@ $(function () {
                     printId: data.print_id,
                     preset: "",
                     state: ko.observable(data.state),
-                    percent: ko.observable(data.percent || 0),
+                    percent: ko.observable(data.percent || 0)
                 });
             }
         };
@@ -1894,7 +1894,7 @@ $(function () {
                             ? gettext("No new raw footage on the printer.")
                             : gettext("Raw footage fetched from printer."),
                     type: data.count === 0 ? "info" : "success",
-                    hide: true,
+                    hide: true
                 });
                 if (self._rawLoaded) self.scanRaw();
             } else if (data.state === "failed") {
@@ -1903,7 +1903,7 @@ $(function () {
                     title: "BambuCam",
                     text: self._ipcamFailText(data),
                     type: "error",
-                    hide: false,
+                    hide: false
                 });
                 if (self._rawLoaded) self.scanRaw();
             }
@@ -1931,7 +1931,7 @@ $(function () {
             if (data.reason === "incomplete") {
                 return (
                     gettext(
-                        'Harvest incomplete — the printer\'s slow transfer was interrupted. Try "Fetch from printer" again.',
+                        'Harvest incomplete — the printer\'s slow transfer was interrupted. Try "Fetch from printer" again.'
                     ) + progress
                 );
             }
@@ -2000,7 +2000,7 @@ $(function () {
                         self.refreshTimelapses();
                         if (self._rawLoaded) self.scanRaw();
                     }
-                },
+                }
             );
         };
     }
@@ -2053,12 +2053,12 @@ $(function () {
         dependencies: [
             "settingsViewModel",
             "loginStateViewModel",
-            "printerStateViewModel",
+            "printerStateViewModel"
         ],
         elements: [
             "#settings_plugin_bambucam",
             "#bambucam_webcam_container",
-            "#tab_plugin_bambucam",
-        ],
+            "#tab_plugin_bambucam"
+        ]
     });
 });

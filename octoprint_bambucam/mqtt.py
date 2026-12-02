@@ -293,9 +293,7 @@ class BambuMqttMonitor:
         client = self._client
         if client is None:
             raise MqttError("unreachable", "monitor not connected")
-        info = client.publish(
-            self._req_topic, json.dumps(_ledctrl_payload(on)), qos=1
-        )
+        info = client.publish(self._req_topic, json.dumps(_ledctrl_payload(on)), qos=1)
         info.wait_for_publish(timeout=CONNECT_TIMEOUT)
         if not info.is_published():
             raise MqttError("publish_failed", "publish not acked")

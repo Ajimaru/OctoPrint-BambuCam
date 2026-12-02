@@ -171,9 +171,7 @@ class BambucamPlugin(
         if not self._settings.get(["hostname"]) or not self._settings.get(
             ["access_code"]
         ):
-            self._logger.info(
-                "BambuCam is not configured yet, not starting webcamd"
-            )
+            self._logger.info("BambuCam is not configured yet, not starting webcamd")
             return
         if self._manager is None:
             self._logger.error("webcamd manager not initialized")
@@ -327,9 +325,7 @@ class BambucamPlugin(
             self._logger.error("webcamd manager not initialized")
             return result
         if self._settings.get_boolean(["enabled"]):
-            self._logger.info(
-                "daemon-relevant settings changed, restarting webcamd"
-            )
+            self._logger.info("daemon-relevant settings changed, restarting webcamd")
             ok, error = self._manager.restart(self._daemon_config())
             if not ok:
                 self._logger.error("could not restart webcamd: %s", error)
@@ -581,9 +577,7 @@ class BambucamPlugin(
             return response
         return self._dispatch_admin_command(command, data)
 
-    def _dispatch_non_admin_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_non_admin_command(self, command, data) -> Optional[flask.Response]:
         """Commands with their own (non-ADMIN) permission check.
 
         Returns ``None`` for any command it doesn't own, so the caller falls
@@ -612,9 +606,7 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_raw_pipeline_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_raw_pipeline_command(self, command, data) -> Optional[flask.Response]:
         """Raw Files pipeline commands, split by required permission.
 
         Reads need SETTINGS (like the timelapse listing); anything that
@@ -633,18 +625,14 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_admin_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_admin_command(self, command, data) -> Optional[flask.Response]:
         """Remaining commands, all requiring ADMIN permission."""
         if not Permissions.ADMIN.can():
             flask.abort(403)
 
         if command in self._TIMELAPSE_OPS:
             names = data.get("names") or []
-            return self._handle_timelapse_op(
-                self._TIMELAPSE_OPS[command], names
-            )
+            return self._handle_timelapse_op(self._TIMELAPSE_OPS[command], names)
 
         if command == "convert_local_avi":
             names = data.get("names") or []
@@ -666,13 +654,9 @@ class BambucamPlugin(
         """Zero-arg SETTINGS-permission commands (manager already checked
         for those that need it)."""
         if command == "detect_connector":
-            return flask.jsonify(
-                ok=True, connector=self._detect_connector().as_dict()
-            )
+            return flask.jsonify(ok=True, connector=self._detect_connector().as_dict())
         if command == "ffmpeg_status":
-            return flask.jsonify(
-                ok=True, ffmpeg=self._make_transcoder().status()
-            )
+            return flask.jsonify(ok=True, ffmpeg=self._make_transcoder().status())
         if command == "fetch_info":
             if self._manager is None:  # caller guarantees; belt-and-braces
                 flask.abort(500)
@@ -768,9 +752,7 @@ class BambucamPlugin(
                             error,
                         )
                 except OSError:
-                    self._logger.exception(
-                        "could not resume webcamd after harvest"
-                    )
+                    self._logger.exception("could not resume webcamd after harvest")
 
     def _effective_serial(self) -> str:
         """Return the printer serial for MQTT, or ``""`` if unknown.
@@ -813,9 +795,7 @@ class BambucamPlugin(
         no locking of its own.
         """
         try:
-            if not connector_led.set_chamber_light(
-                self._printer, on, self._logger
-            ):
+            if not connector_led.set_chamber_light(self._printer, on, self._logger):
                 monitor = self._led_monitor
                 if monitor is not None:
                     monitor.set_chamber_light(on)
@@ -943,9 +923,7 @@ class BambucamPlugin(
                     # If neither exists, we flag the raw date as unreliable so
                     # the UI can mark it instead of pretending it is correct.
                     real_date = (
-                        self._local_copy_date(local)
-                        if local is not None
-                        else None
+                        self._local_copy_date(local) if local is not None else None
                     )
                     if real_date is None:
                         real_date = print_dates.get(f["name"])
@@ -1039,9 +1017,7 @@ class BambucamPlugin(
             "access_code": access_code,
             "port": self._settings.get_int(["port"]),
             "bind_address": self._settings.get(["bind_address"]),
-            "override_resolution": self._settings.get_boolean(
-                ["override_resolution"]
-            ),
+            "override_resolution": self._settings.get_boolean(["override_resolution"]),
             "width": self._settings.get_int(["width"]),
             "height": self._settings.get_int(["height"]),
             "rotate": self._settings.get_int(["rotate"]),

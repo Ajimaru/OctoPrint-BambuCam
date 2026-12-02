@@ -12,16 +12,16 @@ cd OctoPrint-BambuCam
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[develop]"
 pip install pytest pytest-cov pre-commit
-npm install --no-save
 pre-commit install
 ```
 
 ## Code style
 
-- **Python**: [Ruff](https://docs.astral.sh/ruff/) (lint + format), line length
-  **80**.
-- **JavaScript**: [ESLint](https://eslint.org/) + [Prettier](https://prettier.io/).
-- **Security**: [Bandit](https://bandit.readthedocs.io/).
+- **Python**: [isort](https://pycqa.github.io/isort/) and
+  [Ruff](https://docs.astral.sh/ruff/) (lint + format), line length **90**.
+- **Templates**: [djLint](https://www.djlint.com/).
+- **JavaScript, LESS, JSON, YAML**: [Prettier](https://prettier.io/).
+- **Security**: CodeQL in CI.
 
 All run automatically via pre-commit:
 

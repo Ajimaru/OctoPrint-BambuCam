@@ -44,9 +44,7 @@ class FtpError(Exception):
         self.reason = reason
 
 
-class ImplicitFTP_TLS(
-    ftplib.FTP_TLS
-):  # noqa: N801  # pylint: disable=invalid-name  # mirror stdlib casing
+class ImplicitFTP_TLS(ftplib.FTP_TLS):  # noqa: N801  # pylint: disable=invalid-name  # mirror stdlib casing
     """``FTP_TLS`` variant for Bambu printers.
 
     Adds implicit TLS on the control socket and control->data TLS session
@@ -60,9 +58,7 @@ class ImplicitFTP_TLS(
     @property
     def sock(
         self,
-    ) -> Optional[
-        socket.socket
-    ]:  # pyright: ignore[reportIncompatibleVariableOverride]
+    ) -> Optional[socket.socket]:  # pyright: ignore[reportIncompatibleVariableOverride]
         """The control socket (typeshed types this as a plain attribute)."""
         return self._sock
 
@@ -293,9 +289,7 @@ class BambuTimelapseFtp:
         tmp_path = dest_path + ".part"
         total = self.remote_size(name)
 
-        flags = (
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-        )
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
         written = 0
         with self._lock:
             ftp = self._conn
@@ -325,9 +319,7 @@ class BambuTimelapseFtp:
                 raise
             finally:
                 ftp.timeout = prev_timeout
-        self._logger.debug(
-            "downloaded %s (%d bytes) to %s", name, written, folder
-        )
+        self._logger.debug("downloaded %s (%d bytes) to %s", name, written, folder)
         return written
 
     @staticmethod
