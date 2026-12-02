@@ -27,6 +27,8 @@ Run the tests with `pytest tests/ -v`.
 The pre-commit hooks (isort and Ruff for Python, djLint for templates, Prettier
 for JS, LESS, JSON and YAML, plus codespell) enforce the style on every commit —
 just commit and let them apply any fixes. Don't hand-format to fight them.
+They also scan staged changes for secrets (gitleaks) and refuse commits made
+directly on `main`, `dev`, `master` or `testing`.
 
 ## Pull request standards
 
