@@ -17,7 +17,6 @@ git clone https://github.com/Ajimaru/OctoPrint-BambuCam.git
 cd OctoPrint-BambuCam
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[develop]" pytest pytest-cov pre-commit
-npm install --no-save        # for the ESLint / Prettier hooks
 pre-commit install           # installs the git hooks
 ```
 
@@ -25,9 +24,9 @@ Run the tests with `pytest tests/ -v`.
 
 ## Code style
 
-The git hooks (Black, isort, Ruff, flake8 and Bandit for Python; ESLint and
-Prettier for JS/CSS) enforce the style on every commit — just commit and let
-them apply any fixes. Don't hand-format to fight them.
+The pre-commit hooks (isort and Ruff for Python, djLint for templates, Prettier
+for JS, LESS, JSON and YAML, plus codespell) enforce the style on every commit —
+just commit and let them apply any fixes. Don't hand-format to fight them.
 
 ## Pull request standards
 

@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import flask
 import pytest
+from werkzeug.exceptions import Forbidden
 
 from octoprint_bambucam.daemon import WebcamdManager
 
@@ -36,14 +37,10 @@ class TestInitialize:
 
     def test_creates_manager(self, plugin):
         """A WebcamdManager instance is assigned to plugin._manager."""
-        with patch(
-            "octoprint_bambucam.WebcamdManager", autospec=True
-        ) as mock_mgr_cls:
+        with patch("octoprint_bambucam.WebcamdManager", autospec=True) as mock_mgr_cls:
             mock_mgr = MagicMock()
             mock_mgr_cls.return_value = mock_mgr
-            with patch.object(
-                plugin, "_setup_http_logger", return_value=MagicMock()
-            ):
+            with patch.object(plugin, "_setup_http_logger", return_value=MagicMock()):
                 plugin.initialize()
         assert plugin._manager is mock_mgr
 
@@ -81,9 +78,7 @@ class TestSetupHttpLogger:
         # RotatingFileHandler instances). The named logger is process-global,
         # so pytest's own LogCaptureHandlers may also be attached when log
         # capturing is active — those must not count toward this assertion.
-        own_handlers = [
-            h for h in log.handlers if h is mock_handler.return_value
-        ]
+        own_handlers = [h for h in log.handlers if h is mock_handler.return_value]
         assert len(own_handlers) <= 1
 
     def test_file_creation_is_deferred(self, plugin):
@@ -124,7 +119,7 @@ class TestOnAfterStartup:
         """start() is not called when access_code is empty."""
         plugin._settings.get_boolean = MagicMock(return_value=True)
         plugin._settings.get = MagicMock(
-            side_effect=lambda keys: ("printer" if keys == ["hostname"] else "")
+            side_effect=lambda keys: "printer" if keys == ["hostname"] else ""
         )
         plugin._manager = MagicMock()
         plugin.on_after_startup()
@@ -134,9 +129,7 @@ class TestOnAfterStartup:
         """start() is called when enabled, hostname and access_code are set."""
         plugin._settings.get_boolean = MagicMock(return_value=True)
         plugin._settings.get = MagicMock(
-            side_effect=lambda keys: (
-                "printer" if keys == ["hostname"] else "secret"
-            )
+            side_effect=lambda keys: "printer" if keys == ["hostname"] else "secret"
         )
         plugin._manager = MagicMock()
         plugin._manager.start.return_value = (True, None)
@@ -422,12 +415,8 @@ class TestBackupExcludesHook:
         """__plugin_hooks__ wires the backup exclude callback."""
         import octoprint_bambucam as mod
 
-        hook = mod.__plugin_hooks__[
-            "octoprint.plugin.backup.additional_excludes"
-        ]
-        assert hook == (
-            mod.__plugin_implementation__.get_additional_backup_excludes
-        )
+        hook = mod.__plugin_hooks__["octoprint.plugin.backup.additional_excludes"]
+        assert hook == (mod.__plugin_implementation__.get_additional_backup_excludes)
 
 
 # ---------------------------------------------------------------------------
@@ -562,9 +551,7 @@ class TestTakeWebcamSnapshot:
         """Return the WebcamNotAbleToTakeSnapshotException class."""
         import sys
 
-        return sys.modules[
-            "octoprint.webcams"
-        ].WebcamNotAbleToTakeSnapshotException
+        return sys.modules["octoprint.webcams"].WebcamNotAbleToTakeSnapshotException
 
     def test_raises_when_not_running(self, plugin):
         """Raises WebcamNotAbleToTakeSnapshotException when manager is None."""
@@ -637,9 +624,7 @@ class TestOnApiGet:
         plugin._settings.get = MagicMock(return_value="")
         plugin._settings.get_int = MagicMock(return_value=8181)
 
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.SETTINGS.can = MagicMock(return_value=True)
 
         with self._ctx():
@@ -650,14 +635,12 @@ class TestOnApiGet:
 
     def test_403_without_permission(self, plugin):
         """Raises an exception when the caller lacks SETTINGS permission."""
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.SETTINGS.can = MagicMock(return_value=False)
         plugin._manager = MagicMock()
 
         with self._ctx():
-            with pytest.raises(Exception):
+            with pytest.raises(Forbidden):
                 plugin.on_api_get(MagicMock())
 
 
@@ -678,9 +661,7 @@ class TestOnApiCommand:
         """restart command returns ok=True on success."""
         plugin._manager = MagicMock()
         plugin._manager.restart.return_value = (True, None)
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.ADMIN.can = MagicMock(return_value=True)
 
         with self._ctx():
@@ -691,22 +672,18 @@ class TestOnApiCommand:
     def test_restart_requires_admin(self, plugin):
         """restart command raises when the caller lacks ADMIN permission."""
         plugin._manager = MagicMock()
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.ADMIN.can = MagicMock(return_value=False)
 
         with self._ctx():
-            with pytest.raises(Exception):
+            with pytest.raises(Forbidden):
                 plugin.on_api_command("restart", {})
 
     def test_fetch_info_command(self, plugin):
         """fetch_info returns ok=True and the info dict on success."""
         plugin._manager = MagicMock()
         plugin._manager.fetch_info.return_value = {"version": "1.0"}
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.SETTINGS.can = MagicMock(return_value=True)
 
         with self._ctx():
@@ -719,9 +696,7 @@ class TestOnApiCommand:
         """fetch_info returns ok=False with reason 'unreachable' on None."""
         plugin._manager = MagicMock()
         plugin._manager.fetch_info.return_value = None
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.SETTINGS.can = MagicMock(return_value=True)
 
         with self._ctx():
@@ -733,21 +708,17 @@ class TestOnApiCommand:
     def test_fetch_info_requires_settings_perm(self, plugin):
         """fetch_info raises when caller lacks SETTINGS permission."""
         plugin._manager = MagicMock()
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.SETTINGS.can = MagicMock(return_value=False)
 
         with self._ctx():
-            with pytest.raises(Exception):
+            with pytest.raises(Forbidden):
                 plugin.on_api_command("fetch_info", {})
 
     def test_test_connection_command_success(self, plugin):
         """test_connection returns ok=True and reason 'ok' on success."""
         plugin._manager = MagicMock()
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.ADMIN.can = MagicMock(return_value=True)
 
         tc_patch = patch.object(
@@ -771,9 +742,7 @@ class TestOnApiCommand:
     def test_test_connection_timeout(self, plugin):
         """test_connection returns ok=False, reason 'timeout' on timeout."""
         plugin._manager = MagicMock()
-        perms_mod = __import__(
-            "octoprint.access.permissions", fromlist=["Permissions"]
-        )
+        perms_mod = __import__("octoprint.access.permissions", fromlist=["Permissions"])
         perms_mod.Permissions.ADMIN.can = MagicMock(return_value=True)
 
         mock_event = MagicMock()

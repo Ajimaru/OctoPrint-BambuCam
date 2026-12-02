@@ -468,9 +468,7 @@ class TestIpcamHardening:
             files = svc.list_timelapses()
         assert {f["name"] for f in files} == {"a.avi"}
 
-    def test_download_widens_and_restores_timeout(
-        self, logger, patch_ftp, tmp_path
-    ):
+    def test_download_widens_and_restores_timeout(self, logger, patch_ftp, tmp_path):
         """The data-socket timeout is widened per download, then restored."""
         seen = []
         fake = FakeFTP(retr_chunks={"a.avi": [b"x" * 10]}, sizes={"a.avi": 10})

@@ -8,9 +8,7 @@ class TestBambuSortKey:
 
     def test_timestamp_digits_extracted(self):
         """The name's timestamp becomes a plain sortable digit string."""
-        assert (
-            bambu_sort_key("video_2026-05-18_04-23-50.avi") == "20260518042350"
-        )
+        assert bambu_sort_key("video_2026-05-18_04-23-50.avi") == "20260518042350"
 
     def test_no_timestamp_sorts_first(self):
         """Names without a timestamp yield '' (sort before real ones)."""

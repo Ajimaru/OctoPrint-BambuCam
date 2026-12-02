@@ -390,25 +390,21 @@ systeminfo bundle when opening a bug report.
 
 ### 🧪 2. Code Quality & Formatting
 
-[![Code style: black][b-black]](https://github.com/psf/black)
+[![Code style: Ruff][b-ruff]](https://github.com/astral-sh/ruff)
 [![Imports: isort][b-isort]](https://pycqa.github.io/isort/)
 [![Prettier][b-prettier]](https://github.com/prettier/prettier)
 [![pre-commit][b-precommit]](https://pre-commit.com/)
 [![Codacy][b-codacy]](https://app.codacy.com/gh/Ajimaru/OctoPrint-BambuCam/dashboard)
 [![Coverage][b-coverage]](https://codecov.io/gh/Ajimaru/OctoPrint-BambuCam)
-[![Pylint Score][b-pylint]](https://www.pylint.org/)
-[![Bandit Security][b-sec]](https://bandit.readthedocs.io/en/latest/)
 [![Depfu][b-depfu]](https://depfu.com/)
 [![Known Vulnerabilities][b-snyk]](https://snyk.io/test/github/Ajimaru/OctoPrint-BambuCam)
 
-[b-black]: https://img.shields.io/badge/code%20style-black-000000.svg?style=flat-square&logo=black&logoColor=white
+[b-ruff]: https://img.shields.io/badge/code%20style-ruff-261230?style=flat-square&logo=ruff&logoColor=D7FF64
 [b-isort]: https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat-square&labelColor=ef8336&logo=python&logoColor=white
 [b-prettier]: https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square&logo=prettier&logoColor=white
 [b-precommit]: https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=flat-square&logo=pre-commit&logoColor=white
 [b-codacy]: https://img.shields.io/codacy/grade/75d9ec1b49a64a3aae3615e21e6ff2ce?style=flat-square&logo=codacy&logoColor=white
 [b-coverage]: https://img.shields.io/codecov/c/github/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=codecov&logoColor=white
-[b-pylint]: https://img.shields.io/badge/pylint-10.0-green.svg?style=flat-square&logo=python&logoColor=white
-[b-sec]: https://img.shields.io/badge/bandit-security-green.svg?style=flat-square&logo=python&logoColor=white
 [b-depfu]: https://badges.depfu.com/badges/7d0d03953a51f03e18a2eae2453d64f5/status.svg
 [b-snyk]: https://snyk.io/test/github/Ajimaru/OctoPrint-BambuCam/badge.svg
 

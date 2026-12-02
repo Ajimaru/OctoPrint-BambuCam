@@ -277,9 +277,7 @@ class TestInterruptedHarvest:
     def test_part_beside_finished_chunk_keeps_order(self, logger, paths):
         """A finished chunk still drives the group; the .part is ignored."""
         pid = "2026-09-09_1913__rocket"
-        self._make_part_group(
-            paths, pid, ["ipcam-record.2.avi.part"], chunks=["a.avi"]
-        )
+        self._make_part_group(paths, pid, ["ipcam-record.2.avi.part"], chunks=["a.avi"])
         _make_group(paths, pid, ["a.avi"])
         lib = RawLibrary(logger, paths, FakeProbe())
         group = lib.scan()[0]

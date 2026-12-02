@@ -130,10 +130,7 @@ def tmp_path_str(tmp_path):
 
 def _listing(*entries):
     """Build an /ipcam listing from (name, size, slot) tuples."""
-    return [
-        {"name": n, "size": s, "date": None, "slot": slot}
-        for n, s, slot in entries
-    ]
+    return [{"name": n, "size": s, "date": None, "slot": slot} for n, s, slot in entries]
 
 
 class TestDiff:
@@ -218,9 +215,7 @@ class TestDownloadGroup:
 
     def test_partial_download_marks_incomplete(self, tmp_path, monkeypatch):
         """A chunk that always fails leaves the group incomplete."""
-        monkeypatch.setattr(
-            "octoprint_bambucam.ipcam_sync._RETRY_BACKOFFS", (0, 0, 0)
-        )
+        monkeypatch.setattr("octoprint_bambucam.ipcam_sync._RETRY_BACKOFFS", (0, 0, 0))
         ftp = FakeIpcamFtp(
             _listing(("a.avi", 10, 5), ("b.avi", 10, 6)),
             fail_names=["b.avi"],
@@ -268,9 +263,7 @@ class TestDownloadGroup:
 
     def test_partial_download_no_auto_render(self, tmp_path, monkeypatch):
         """An incomplete download must not trigger auto-render."""
-        monkeypatch.setattr(
-            "octoprint_bambucam.ipcam_sync._RETRY_BACKOFFS", (0, 0, 0)
-        )
+        monkeypatch.setattr("octoprint_bambucam.ipcam_sync._RETRY_BACKOFFS", (0, 0, 0))
         ftp = FakeIpcamFtp(_listing(("a.avi", 10, 5)), fail_names=["a.avi"])
         host = Host(tmp_path, ftp)
         pid = "2026-06-23_1432__gearbox"
@@ -383,9 +376,7 @@ class TestEventsAndId:
         """
         ftp = FakeIpcamFtp([])
         host = Host(tmp_path, ftp)
-        host._harvest(
-            "2026-06-23 14:32", "gearbox.gcode", {}, threading.Event()
-        )
+        host._harvest("2026-06-23 14:32", "gearbox.gcode", {}, threading.Event())
         assert not ftp.downloaded
         pushes = [
             c.args[1]

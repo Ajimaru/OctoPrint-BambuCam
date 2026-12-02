@@ -13,6 +13,7 @@ from unittest.mock import MagicMock
 
 import flask
 import pytest
+from werkzeug.exceptions import NotFound
 
 from octoprint_bambucam.raw_files_ops import RawFilesOpsMixin
 
@@ -128,25 +129,19 @@ class TestStartRender:
         """A well-formed but unknown group is rejected."""
         host._library().scan()
         resp = json.loads(
-            host.handle_start_render(
-                {"print_id": "2026-06-23_0000__x"}
-            ).get_data()
+            host.handle_start_render({"print_id": "2026-06-23_0000__x"}).get_data()
         )
         assert resp == {"ok": False, "reason": "unknown_group"}
 
     def test_malformed_print_id(self, host):
         """A print_id failing the canonical grammar is rejected early."""
-        resp = json.loads(
-            host.handle_start_render({"print_id": "../etc"}).get_data()
-        )
+        resp = json.loads(host.handle_start_render({"print_id": "../etc"}).get_data())
         assert resp == {"ok": False, "reason": "bad_id"}
 
     def test_printing_blocked(self, host):
         """A running print blocks start_render."""
         host._printing = True
-        resp = json.loads(
-            host.handle_start_render({"print_id": "x"}).get_data()
-        )
+        resp = json.loads(host.handle_start_render({"print_id": "x"}).get_data())
         assert resp["reason"] == "printing"
 
     def test_queues_default_chunks(self, host):
@@ -155,9 +150,7 @@ class TestStartRender:
         _make_group(host, pid, ["a.avi", "b.avi"])
         host._library().scan()
         resp = json.loads(
-            host.handle_start_render(
-                {"print_id": pid, "preset": "fast_720p"}
-            ).get_data()
+            host.handle_start_render({"print_id": pid, "preset": "fast_720p"}).get_data()
         )
         assert resp["ok"] is True
         host._queue().stop()
@@ -196,13 +189,11 @@ class TestAutoRender:
         flags.update(booleans)
         settings = _settings(booleans=flags)
         settings.get = MagicMock(
-            side_effect=lambda k: (preset if k[0] == "default_preset" else "")
+            side_effect=lambda k: preset if k[0] == "default_preset" else ""
         )
         host = Host(str(tmp_path / "data"), settings)
         host._render_queue = MagicMock()
-        host._render_queue.enqueue = MagicMock(
-            return_value={"ok": True, "jobid": "j1"}
-        )
+        host._render_queue.enqueue = MagicMock(return_value={"ok": True, "jobid": "j1"})
         return host
 
     def test_queues_with_default_preset(self, tmp_path):
@@ -304,9 +295,7 @@ class TestRunRenderJob:
                 """Pretend the render produced a file."""
                 return "/tmp/out.mp4"  # noqa: S108
 
-        monkeypatch.setattr(
-            "octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker
-        )
+        monkeypatch.setattr("octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker)
         out = host._run_render_job(
             {"jobid": "j", "print_id": "p", "preset": "fast_720p"},
             MagicMock(),
@@ -328,9 +317,7 @@ class TestRunRenderJob:
             def run(self, *_a):
                 return "/tmp/out.mp4"  # noqa: S108
 
-        monkeypatch.setattr(
-            "octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker
-        )
+        monkeypatch.setattr("octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker)
         host._run_render_job(
             {
                 "jobid": "j",
@@ -365,9 +352,7 @@ class TestRunRenderJob:
             def run(self, *_a):
                 return "/tmp/out.mp4"  # noqa: S108
 
-        monkeypatch.setattr(
-            "octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker
-        )
+        monkeypatch.setattr("octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker)
         host._run_render_job(
             {
                 "jobid": "j",
@@ -401,9 +386,7 @@ class TestRunRenderJob:
                 """Pretend the render produced a file."""
                 return "/tmp/out.mp4"  # noqa: S108
 
-        monkeypatch.setattr(
-            "octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker
-        )
+        monkeypatch.setattr("octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker)
         host._run_render_job(
             {"jobid": "j", "print_id": "p", "preset": "fast_720p"},
             MagicMock(),
@@ -426,31 +409,23 @@ class TestCancelAndDelete:
         pid = "2026-06-23_1432__gearbox"
         _make_group(host, pid, ["a.avi"])
         host._library().scan()
-        resp = json.loads(
-            host.handle_delete_group({"print_id": pid}).get_data()
-        )
+        resp = json.loads(host.handle_delete_group({"print_id": pid}).get_data())
         assert resp["ok"] is True
         assert not os.path.isdir(host._render_paths().group_dir(pid))
         # gone for good — not parked in trash/
-        assert not os.path.isdir(
-            os.path.join(host._render_paths().trash_dir, pid)
-        )
+        assert not os.path.isdir(os.path.join(host._render_paths().trash_dir, pid))
 
     def test_delete_unknown(self, host):
         """Deleting an unknown group is rejected."""
         resp = json.loads(
-            host.handle_delete_group(
-                {"print_id": "2026-06-23_0000__x"}
-            ).get_data()
+            host.handle_delete_group({"print_id": "2026-06-23_0000__x"}).get_data()
         )
         assert resp == {"ok": False, "reason": "unknown_group"}
 
     def test_delete_blocked_while_printing(self, host):
         """Deleting is blocked while a print runs."""
         host._printing = True
-        resp = json.loads(
-            host.handle_delete_group({"print_id": "x"}).get_data()
-        )
+        resp = json.loads(host.handle_delete_group({"print_id": "x"}).get_data())
         assert resp["reason"] == "printing"
 
 
@@ -480,7 +455,7 @@ class TestStatusAndThumb:
         fake.write_text("#!/bin/sh\n")
         fake.chmod(0o755)
         host._settings.get = MagicMock(
-            side_effect=lambda k: (str(fake) if k[0] == "ffmpeg_path" else "")
+            side_effect=lambda k: str(fake) if k[0] == "ffmpeg_path" else ""
         )
         resp = json.loads(host.handle_render_ffmpeg_status().get_data())
         assert resp["ffmpeg"]["executable"] is True
@@ -488,7 +463,7 @@ class TestStatusAndThumb:
 
     def test_raw_thumb_404_when_missing(self, host):
         """A missing thumbnail aborts with 404."""
-        with pytest.raises(Exception):
+        with pytest.raises(NotFound):
             host.handle_raw_thumb("2026-06-23_1432__gearbox")
 
     def test_raw_thumb_served(self, host):
@@ -603,10 +578,7 @@ class TestRenderOutputName:
         name = host._render_output_name(
             "2026-07-04_1429__OctoPrint-Upload_red", "original"
         )
-        assert (
-            name
-            == "OctoPrint-Upload_red__2026-07-04_1429_A1mini_original_RAW.mp4"
-        )
+        assert name == "OctoPrint-Upload_red__2026-07-04_1429_A1mini_original_RAW.mp4"
 
     def test_pattern_without_suffix(self, host):
         name = host._render_output_name("2026-07-04_1429__red", "fast_720p")
@@ -750,9 +722,7 @@ class TestInterruptedHarvestRecovery:
         host._recover_interrupted_harvests()
         assert os.path.isdir(group)
         assert os.path.isfile(os.path.join(group, "a.avi"))
-        assert not os.path.isfile(
-            os.path.join(group, "ipcam-record.2.avi.part")
-        )
+        assert not os.path.isfile(os.path.join(group, "ipcam-record.2.avi.part"))
 
     def test_empty_group_discarded(self, host):
         """A group with no files at all is removed.
@@ -771,9 +741,7 @@ class TestInterruptedHarvestRecovery:
         pid = "2026-07-05_1721__toolbox"
         group = host._render_paths().group_dir(pid)
         os.makedirs(group, exist_ok=True)
-        with open(
-            host._render_paths().order_file(pid), "w", encoding="utf-8"
-        ) as fh:
+        with open(host._render_paths().order_file(pid), "w", encoding="utf-8") as fh:
             json.dump([], fh)
         host._recover_interrupted_harvests()
         assert not os.path.isdir(group)
@@ -787,9 +755,7 @@ class TestInterruptedHarvestRecovery:
         pid = "2026-09-09_1913__rocket"
         group = host._render_paths().group_dir(pid)
         os.makedirs(group, exist_ok=True)
-        with open(
-            host._render_paths().rendered_marker(pid), "w", encoding="utf-8"
-        ) as fh:
+        with open(host._render_paths().rendered_marker(pid), "w", encoding="utf-8") as fh:
             json.dump({"rendered_at": "2026-09-09 19:27"}, fh)
         host._recover_interrupted_harvests()
         assert not os.path.isdir(group)

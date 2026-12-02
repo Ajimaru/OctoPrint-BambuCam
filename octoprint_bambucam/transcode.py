@@ -72,9 +72,7 @@ class TimelapseTranscoder:
         configured path (or ``""``) so the UI can show it.
         """
         path = self._ffmpeg or ""
-        executable = bool(
-            path and os.path.isfile(path) and os.access(path, os.X_OK)
-        )
+        executable = bool(path and os.path.isfile(path) and os.access(path, os.X_OK))
         return {
             "path": path,
             "configured": self._ffmpeg is not None,
@@ -312,8 +310,6 @@ def _iter_ffmpeg_lines(stream):
                 buf = ""
         else:
             buf += chunk
-            if (
-                len(buf) >= 1024
-            ):  # ffmpeg lines are short; flush runaway buffers
+            if len(buf) >= 1024:  # ffmpeg lines are short; flush runaway buffers
                 yield buf
                 buf = ""

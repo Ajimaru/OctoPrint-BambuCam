@@ -105,9 +105,7 @@ class AutoSyncMixin:
                 self._octoprint_rendering = False
         elif event == Events.PRINT_STARTED:
             self._cancel_pending_autosync()
-            threading.Thread(
-                target=self._snapshot_print_baseline, daemon=True
-            ).start()
+            threading.Thread(target=self._snapshot_print_baseline, daemon=True).start()
         elif event == Events.PRINT_DONE:
             self._record_print_date(payload)
             self._on_print_done(payload)
@@ -120,15 +118,11 @@ class AutoSyncMixin:
             self._own_movies.add(os.path.normpath(movie_path))
 
     def _is_own_movie(self, payload) -> bool:
-        movie = (
-            (payload or {}).get("movie") if isinstance(payload, dict) else None
-        )
+        movie = (payload or {}).get("movie") if isinstance(payload, dict) else None
         return bool(movie and os.path.normpath(movie) in self._own_movies)
 
     def _forget_own_movie(self, payload) -> None:
-        movie = (
-            (payload or {}).get("movie") if isinstance(payload, dict) else None
-        )
+        movie = (payload or {}).get("movie") if isinstance(payload, dict) else None
         if movie:
             self._own_movies.discard(os.path.normpath(movie))
 
@@ -268,9 +262,7 @@ class AutoSyncMixin:
         try:
             self._print_baseline = self._snapshot_videos()
         except FtpError as exc:
-            self._logger.info(
-                "print-date: baseline list failed: %s", exc.reason
-            )
+            self._logger.info("print-date: baseline list failed: %s", exc.reason)
             self._print_baseline = None
 
     def _record_print_date(self, payload=None) -> None:
@@ -287,9 +279,7 @@ class AutoSyncMixin:
             daemon=True,
         ).start()
 
-    def _record_print_date_worker(
-        self, when: str, baseline, gcode=None
-    ) -> None:
+    def _record_print_date_worker(self, when: str, baseline, gcode=None) -> None:
         # ``baseline`` maps name -> size at PrintStarted (or None if we never
         # got one — fall back to a snapshot taken now). A video that is new,
         # or that grew since the baseline, belongs to this print.
@@ -297,9 +287,7 @@ class AutoSyncMixin:
             try:
                 baseline = self._snapshot_videos()
             except FtpError as exc:
-                self._logger.info(
-                    "print-date: initial list failed: %s", exc.reason
-                )
+                self._logger.info("print-date: initial list failed: %s", exc.reason)
                 return
         deadline = time.monotonic() + _PRINT_DATE_MAX_WAIT_SECONDS
         while time.monotonic() < deadline:
@@ -319,9 +307,7 @@ class AutoSyncMixin:
                 self._store_print_dates(fresh, when)
                 if gcode:
                     self._store_print_jobs(fresh, gcode)
-                self._logger.info(
-                    "print-date: stamped %s with %s", sorted(fresh), when
-                )
+                self._logger.info("print-date: stamped %s with %s", sorted(fresh), when)
                 return
             time.sleep(_PRINT_DATE_POLL_SECONDS)
         self._logger.info("print-date: no new/changed video within window")
@@ -351,9 +337,7 @@ class AutoSyncMixin:
         self._settings.set(["print_jobs"], jobs)
         self._settings.save()
 
-    def _autosync_worker(
-        self, delay: int, cancel: threading.Event, payload=None
-    ) -> None:
+    def _autosync_worker(self, delay: int, cancel: threading.Event, payload=None) -> None:
         """The serial post-print pipeline (plan §Opt. 5).
 
         Stage 1: wait the ring-buffer delay, then the idle gate. Stage 2: pull

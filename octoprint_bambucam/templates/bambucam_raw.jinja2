@@ -56,7 +56,7 @@
 <!-- ── Empty state ──────────────────────────────────────────────────── -->
 <div class="alert alert-info"
      data-bind="visible: !rawLoading() && rawGroups().length === 0">
-    {{ _("No raw footage groups yet. Finish a print (auto-download on) or click \"Fetch from printer\".") }}
+    {{ _('No raw footage groups yet. Finish a print (auto-download on) or click "Fetch from printer".') }}
 </div>
 <!-- ── Library table ────────────────────────────────────────────────── -->
 <table class="table table-hover bambucam_raw_table"
@@ -78,7 +78,8 @@
                 <img class="bambucam_thumb"
                      data-bind="attr: { src: thumbUrl }, visible: hasThumb, click: $root.showThumbnail"
                      alt="{{ _('Preview') }}" />
-                <span class="bambucam_thumb_none" data-bind="visible: !hasThumb()"><i class="fas fa-film"></i></span>
+                <span class="bambucam_thumb_none"
+                      data-bind="visible: !hasThumb()"><i class="fas fa-film"></i></span>
             </td>
             <td>
                 <a href="#" data-bind="click: function() { expanded(!expanded()); }">
@@ -102,8 +103,10 @@
                       data-bind="visible: state() === 'incomplete'">{{ _("Incomplete") }}</span>
                 <span class="label label-important"
                       data-bind="visible: state() === 'failed'">{{ _("Failed") }}</span>
-                <div class="progress bambucam_row_progress" data-bind="visible: rendering">
-                    <div class="bar" data-bind="style: { width: renderPercent() + '%' }"></div>
+                <div class="progress bambucam_row_progress"
+                     data-bind="visible: rendering">
+                    <div class="bar" data-bind="style: { width: renderPercent() + '%' }">
+                    </div>
                     <span class="bambucam_progress_label">
                         <span data-bind="text: renderPhase"></span>
                         <span data-bind="text: renderPercent() + '%'"></span>
@@ -151,7 +154,8 @@
                     <tbody data-bind="foreach: chunks">
                         <tr>
                             <td>
-                                <input type="checkbox" data-bind="checked: included, enable: present" />
+                                <input type="checkbox"
+                                       data-bind="checked: included, enable: present" />
                             </td>
                             <td>
                                 <span data-bind="text: file"></span>

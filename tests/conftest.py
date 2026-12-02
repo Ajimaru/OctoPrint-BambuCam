@@ -80,9 +80,7 @@ def _make_octoprint_stubs() -> None:
         pass
 
     op_webcams = types.SimpleNamespace(
-        WebcamNotAbleToTakeSnapshotException=(
-            _WebcamNotAbleToTakeSnapshotException
-        ),
+        WebcamNotAbleToTakeSnapshotException=(_WebcamNotAbleToTakeSnapshotException),
     )
 
     # octoprint (top-level) --------------------------------------------------

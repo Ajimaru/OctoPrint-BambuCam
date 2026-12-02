@@ -66,9 +66,7 @@ def _fake_runner_factory():
     return runner
 
 
-def _make_worker(
-    logger, paths, timelapse_dir, runner=None, fired=None, threads=1
-):
+def _make_worker(logger, paths, timelapse_dir, runner=None, fired=None, threads=1):
     """Build a RenderWorker with injected runner and movie-done callback."""
     return RenderWorker(
         logger,
@@ -125,9 +123,7 @@ class TestRun:
                 progress_cb(100)
             return 0, ""
 
-        worker = _make_worker(
-            logger, paths, timelapse_dir, runner=capturing, threads=3
-        )
+        worker = _make_worker(logger, paths, timelapse_dir, runner=capturing, threads=3)
         job = {
             "jobid": "j",
             "print_id": pid,
@@ -152,9 +148,7 @@ class TestRun:
             "preset": "fast_720p",
             "chunks": ["a.avi"],
         }
-        worker.run(
-            job, threading.Event(), lambda phase, pct: phases.append(phase)
-        )
+        worker.run(job, threading.Event(), lambda phase, pct: phases.append(phase))
         assert "concat" not in phases
 
     def test_writes_thumbnail(self, logger, paths, timelapse_dir):

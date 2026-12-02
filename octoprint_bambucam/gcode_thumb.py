@@ -44,9 +44,7 @@ def _connector_thumbs_dir(plugin_data_folder: str) -> str:
     return os.path.join(data_root, _CONNECTOR_DIRNAME, _THUMBS_DIRNAME)
 
 
-def gcode_thumb_source(
-    plugin_data_folder: str, gcode_name: str
-) -> Optional[str]:
+def gcode_thumb_source(plugin_data_folder: str, gcode_name: str) -> Optional[str]:
     """Path to a print job's gcode preview PNG by exact file name, or ``None``.
 
     ``gcode_name`` is the job's file name (e.g.
@@ -65,9 +63,7 @@ def gcode_thumb_source(
     return _contained_plate(thumbs_dir, job)
 
 
-def gcode_thumb_source_by_stem(
-    plugin_data_folder: str, stem: str
-) -> Optional[str]:
+def gcode_thumb_source_by_stem(plugin_data_folder: str, stem: str) -> Optional[str]:
     """Path to a gcode preview PNG matched by a print-id **stem**, or ``None``.
 
     The Raw Files render only knows a group's print-id stem (a sanitized gcode

@@ -5,7 +5,9 @@
   keyboard-focusable so the tooltip is reachable without a mouse.
 #}
 {% macro help(text) -%}
-    <span class="bambucam_help" tabindex="0" role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
+    <span class="bambucam_help"
+          tabindex="0"
+          role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
 {%- endmacro %}
 <form class="form-horizontal" onsubmit="return false;">
     <h3>{{ _("BambuCam") }}</h3>
@@ -14,7 +16,7 @@
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.bambucam.enabled" />
-                {{ _("Enable BambuCam") }}{{ help(_("Master switch: starts/stops the plugin's local stream server. When off, live view, snapshots and OctoPrint timelapse captures via this plugin stop.") ) }}
+                {{ _("Enable BambuCam") }}{{ help(_("Master switch: starts/stops the plugin's local stream server. When off, live view, snapshots and OctoPrint timelapse captures via this plugin stop.")) }}
             </label>
         </div>
     </div>
@@ -26,10 +28,12 @@
             <a href="#bambucam_tab_image" data-toggle="tab">{{ _("Webcam Image") }}</a>
         </li>
         <li>
-            <a href="#bambucam_tab_timelapse" data-toggle="tab">{{ _("Printer Timelapse") }}</a>
+            <a href="#bambucam_tab_timelapse"
+               data-toggle="tab">{{ _("Printer Timelapse") }}</a>
         </li>
         <li>
-            <a href="#bambucam_tab_render" data-toggle="tab">{{ _("Raw Files Render") }}</a>
+            <a href="#bambucam_tab_render"
+               data-toggle="tab">{{ _("Raw Files Render") }}</a>
         </li>
         <li>
             <a href="#bambucam_tab_advanced" data-toggle="tab">{{ _("Advanced") }}</a>
@@ -48,14 +52,14 @@
                             {{ _("Auto (from Bambu Connector)") }}
                         </option>
                     </select>
-                    <span class="help-block" data-bind="visible: connectorAvailable">{{ _("A Bambu Connector connection was found — \"Auto\" reuses its printer IP and access code.") }}</span>
+                    <span class="help-block" data-bind="visible: connectorAvailable">{{ _('A Bambu Connector connection was found — "Auto" reuses its printer IP and access code.') }}</span>
                     <span class="help-block text-muted"
                           data-bind="visible: !connectorAvailable()">{{ _("Set up a Bambu printer connection with OctoPrint-BambuConnector to enable automatic configuration.") }}</span>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Printer IP / hostname") }}{{ help(_("IP address of your Bambu Lab printer (P1/A1 series, LAN mode). The X1 series is not supported.") ) }}
+                    {{ _("Printer IP / hostname") }}{{ help(_("IP address of your Bambu Lab printer (P1/A1 series, LAN mode). The X1 series is not supported.")) }}
                 </label>
                 <div class="controls">
                     <input type="text"
@@ -66,7 +70,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Access code") }}{{ help(_("LAN access code, shown on the printer display under network settings.") ) }}
+                    {{ _("Access code") }}{{ help(_("LAN access code, shown on the printer display under network settings.")) }}
                 </label>
                 <div class="controls">
                     <input type="password"
@@ -77,23 +81,27 @@
             </div>
             <div class="control-group">
                 <div class="controls">
-                    <button class="btn" data-bind="click: testConnection, enable: !testing()">
+                    <button class="btn"
+                            data-bind="click: testConnection, enable: !testing()">
                         <i class="fas fa-plug"></i> {{ _("Test connection") }}
                     </button>
                     <span data-bind="visible: testing()"><i class="fas fa-spinner fa-spin"></i></span>
-                    <span class="text-success" data-bind="visible: testResult() === 'ok'">{{ _("Connection successful!") }}</span>
+                    <span class="text-success"
+                          data-bind="visible: testResult() === 'ok'">{{ _("Connection successful!") }}</span>
                     <span class="text-error"
                           data-bind="visible: testResult() === 'auth_failed'">{{ _("Printer rejected the access code.") }}</span>
                     <span class="text-error"
                           data-bind="visible: testResult() === 'unreachable'">{{ _("Printer is unreachable.") }}</span>
-                    <span class="text-error" data-bind="visible: testResult() === 'timeout'">{{ _("Connection timed out.") }}</span>
-                    <span class="text-error" data-bind="visible: testResult() === 'error'">{{ _("Connection failed.") }}</span>
+                    <span class="text-error"
+                          data-bind="visible: testResult() === 'timeout'">{{ _("Connection timed out.") }}</span>
+                    <span class="text-error"
+                          data-bind="visible: testResult() === 'error'">{{ _("Connection failed.") }}</span>
                 </div>
             </div>
             <h4>{{ _("Stream server") }}</h4>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("HTTP port") }}{{ help(_("Port of the local MJPEG server started by this plugin.") ) }}
+                    {{ _("HTTP port") }}{{ help(_("Port of the local MJPEG server started by this plugin.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -105,7 +113,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Bind address") }}{{ help(_("With 127.0.0.1 snapshots and timelapse work, but the browser live view does not (unless a reverse proxy + stream URL override is set).") ) }}
+                    {{ _("Bind address") }}{{ help(_("With 127.0.0.1 snapshots and timelapse work, but the browser live view does not (unless a reverse proxy + stream URL override is set).")) }}
                 </label>
                 <div class="controls">
                     <select data-bind="value: settings.plugins.bambucam.bind_address">
@@ -149,7 +157,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Stream URL override") }}{{ help(_("Optional. Use this if the stream is served through a reverse proxy. Leave empty to use the port above directly.") ) }}
+                    {{ _("Stream URL override") }}{{ help(_("Optional. Use this if the stream is served through a reverse proxy. Leave empty to use the port above directly.")) }}
                 </label>
                 <div class="controls">
                     <input type="text"
@@ -162,15 +170,18 @@
             <div class="control-group">
                 <div class="controls">
                     <p>
-                        <span class="label label-success" data-bind="visible: daemonRunning()">{{ _("Running") }}</span>
-                        <span class="label label-important" data-bind="visible: !daemonRunning()">{{ _("Stopped") }}</span>
+                        <span class="label label-success"
+                              data-bind="visible: daemonRunning()">{{ _("Running") }}</span>
+                        <span class="label label-important"
+                              data-bind="visible: !daemonRunning()">{{ _("Stopped") }}</span>
                         <span data-bind="visible: daemonRunning()">
                             PID <span data-bind="text: daemonPid"></span>,
                             <span data-bind="text: encodeFps"></span> FPS,
                             <span data-bind="text: sessionCount"></span> {{ _("viewer(s)") }}
                         </span>
                     </p>
-                    <p class="text-error" data-bind="visible: lastError(), text: lastError"></p>
+                    <p class="text-error"
+                       data-bind="visible: lastError(), text: lastError"></p>
                     <button class="btn"
                             data-bind="click: restartDaemon, visible: loginState.isAdmin">
                         <i class="fas fa-sync"></i> {{ _("Restart stream server") }}
@@ -187,13 +198,13 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.override_resolution" />
-                        {{ _("Override resolution") }}{{ help(_("Off by default: the printer dictates the frame size. Only enable to force a width/height — a value that doesn't match the printer's stream can corrupt the image.") ) }}
+                        {{ _("Override resolution") }}{{ help(_("Off by default: the printer dictates the frame size. Only enable to force a width/height — a value that doesn't match the printer's stream can corrupt the image.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Width") }}{{ help(_("Only used when 'Override resolution' is enabled.") ) }}
+                    {{ _("Width") }}{{ help(_("Only used when 'Override resolution' is enabled.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -204,7 +215,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Height") }}{{ help(_("Only used when 'Override resolution' is enabled.") ) }}
+                    {{ _("Height") }}{{ help(_("Only used when 'Override resolution' is enabled.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -216,7 +227,7 @@
             <h4>{{ _("Image") }}</h4>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Rotation (degrees)") }}{{ help(_("1-359 degrees, -1 disables rotation.") ) }}
+                    {{ _("Rotation (degrees)") }}{{ help(_("1-359 degrees, -1 disables rotation.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -228,7 +239,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Capture pause (seconds)") }}{{ help(_("Pause between captured frames (--encodewait). Default 0.5.") ) }}
+                    {{ _("Capture pause (seconds)") }}{{ help(_("Pause between captured frames (--encodewait). Default 0.5.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -243,12 +254,12 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.flashred" />
-                        {{ _("Show activity dot (red dot every other frame)") }}{{ help(_("Draws a small red dot on every other frame so you can tell at a glance that the stream is live and not a frozen image.") ) }}
+                        {{ _("Show activity dot (red dot every other frame)") }}{{ help(_("Draws a small red dot on every other frame so you can tell at a glance that the stream is live and not a frozen image.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.showfps" />
-                        {{ _("Show FPS watermark (costs CPU)") }}{{ help(_("Overlays the current frame rate on the video. The text is redrawn on every frame, which costs extra CPU on small boards like a Pi.") ) }}
+                        {{ _("Show FPS watermark (costs CPU)") }}{{ help(_("Overlays the current frame rate on the video. The text is redrawn on every frame, which costs extra CPU on small boards like a Pi.")) }}
                     </label>
                 </div>
             </div>
@@ -258,14 +269,14 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.auto_led" />
-                        {{ _("Switch the printer light automatically") }}{{ help(_("Turns the chamber light on when a print starts and off again when it ends (finished, failed or cancelled). A pause does not switch it off. If you toggle the light by hand on the live stream while a print is running, the automation leaves it alone until the next print starts.") ) }}
+                        {{ _("Switch the printer light automatically") }}{{ help(_("Turns the chamber light on when a print starts and off again when it ends (finished, failed or cancelled). A pause does not switch it off. If you toggle the light by hand on the live stream while a print is running, the automation leaves it alone until the next print starts.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group"
                  data-bind="visible: settings.plugins.bambucam.auto_led">
                 <label class="control-label">
-                    {{ _("Delay before switching on") }}{{ help(_("Seconds to wait after the print starts before the light comes on. 0 = immediately. Useful to skip bed levelling and purging.") ) }}
+                    {{ _("Delay before switching on") }}{{ help(_("Seconds to wait after the print starts before the light comes on. 0 = immediately. Useful to skip bed levelling and purging.")) }}
                 </label>
                 <div class="controls">
                     <div class="input-append">
@@ -281,7 +292,7 @@
             <div class="control-group"
                  data-bind="visible: settings.plugins.bambucam.auto_led">
                 <label class="control-label">
-                    {{ _("Delay before switching off") }}{{ help(_("Seconds to wait after the print ends before the light goes off. 0 = immediately. Raise it to keep the finished part lit for a while.") ) }}
+                    {{ _("Delay before switching off") }}{{ help(_("Seconds to wait after the print ends before the light goes off. 0 = immediately. Raise it to keep the finished part lit for a while.")) }}
                 </label>
                 <div class="controls">
                     <div class="input-append">
@@ -303,13 +314,13 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.prefix_job_name" />
-                        {{ _("Prefix filenames with the print job name") }}{{ help(_("Prepends the print job's file name to each downloaded timelapse, so videos are easy to match to their print. Only for videos whose print end this plugin recorded.") ) }}
+                        {{ _("Prefix filenames with the print job name") }}{{ help(_("Prepends the print job's file name to each downloaded timelapse, so videos are easy to match to their print. Only for videos whose print end this plugin recorded.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Filename suffix") }}{{ help(_("Optional. Appended before the extension (e.g. _bambu) so downloads are easy to tell apart from OctoPrint's own renders.") ) }}
+                    {{ _("Filename suffix") }}{{ help(_("Optional. Appended before the extension (e.g. _bambu) so downloads are easy to tell apart from OctoPrint's own renders.")) }}
                 </label>
                 <div class="controls">
                     <input type="text"
@@ -322,15 +333,17 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.transcode_to_mp4" />
-                        {{ _("Convert downloaded .avi to .mp4") }}{{ help(_("Re-encodes each copied .avi to .mp4 (removing the .avi) using OctoPrint's ffmpeg. Skipped while printing.") ) }}
+                        {{ _("Convert downloaded .avi to .mp4") }}{{ help(_("Re-encodes each copied .avi to .mp4 (removing the .avi) using OctoPrint's ffmpeg. Skipped while printing.")) }}
                     </label>
                     <div class="bambucam_ffmpeg_status">
-                        <span class="text-success" data-bind="visible: ffmpegState() === 'ok'">
+                        <span class="text-success"
+                              data-bind="visible: ffmpegState() === 'ok'">
                             <i class="fas fa-check-circle"></i>
                             {{ _("ffmpeg found") }}
                             <code data-bind="visible: ffmpegPath, text: ffmpegPath"></code>
                         </span>
-                        <span class="text-error" data-bind="visible: ffmpegState() === 'missing'">
+                        <span class="text-error"
+                              data-bind="visible: ffmpegState() === 'missing'">
                             <i class="fas fa-times-circle"></i>
                             {{ _("ffmpeg not found — set it under Settings → Webcam &amp; Timelapse. Conversion will be skipped until then.") }}
                         </span>
@@ -341,7 +354,7 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.sd_thumb_from_gcode" />
-                        {{ _("Use the print job's gcode preview as the thumbnail") }}{{ help(_("Off by default. Uses the print job's slicer plate preview (from Bambu Connector) as the video's thumbnail instead of a frame from the timelapse. Falls back to a video frame when no preview is found.") ) }}
+                        {{ _("Use the print job's gcode preview as the thumbnail") }}{{ help(_("Off by default. Uses the print job's slicer plate preview (from Bambu Connector) as the video's thumbnail instead of a frame from the timelapse. Falls back to a video frame when no preview is found.")) }}
                     </label>
                 </div>
             </div>
@@ -350,7 +363,7 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.auto_sync" />
-                        {{ _("Automatically pull new timelapses after a print") }}{{ help(_("After a print finishes, copy/move the printer's new timelapse automatically — only once the printer is idle and OctoPrint finished its own render.") ) }}
+                        {{ _("Automatically pull new timelapses after a print") }}{{ help(_("After a print finishes, copy/move the printer's new timelapse automatically — only once the printer is idle and OctoPrint finished its own render.")) }}
                     </label>
                     <div class="bambucam_copy_note">
                         <i class="fas fa-exclamation-triangle"></i>{{ _("Copying from the printer's SD card is slow and shares the processor that drives the touchscreen, so the display can feel sluggish while a copy runs — it waits for the printer to be idle first, but a copy right after a print can still make the touchscreen lag until it finishes.") }}
@@ -360,7 +373,7 @@
             <div class="control-group"
                  data-bind="visible: settings.plugins.bambucam.auto_sync">
                 <label class="control-label">
-                    {{ _("Auto-pull action") }}{{ help(_("Copy leaves the video on the printer's SD card; Move deletes it there after a successful download so the card doesn't fill up.") ) }}
+                    {{ _("Auto-pull action") }}{{ help(_("Copy leaves the video on the printer's SD card; Move deletes it there after a successful download so the card doesn't fill up.")) }}
                 </label>
                 <div class="controls">
                     <select data-bind="value: settings.plugins.bambucam.auto_sync_action">
@@ -372,7 +385,7 @@
             <div class="control-group"
                  data-bind="visible: settings.plugins.bambucam.auto_sync">
                 <label class="control-label">
-                    {{ _("Delay after print") }}{{ help(_("How long to wait after a print before checking the SD card (the printer writes its timelapse with a delay).") ) }}
+                    {{ _("Delay after print") }}{{ help(_("How long to wait after a print before checking the SD card (the printer writes its timelapse with a delay).")) }}
                 </label>
                 <div class="controls">
                     <div class="input-append">
@@ -394,17 +407,17 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.render_enabled" />
-                        {{ _("Enable the raw-footage render pipeline") }}{{ help(_("Master switch for turning raw /ipcam footage into videos: harvesting, the render queue, startup recovery and retention cleanup. Already downloaded chunks are kept when off.") ) }}
+                        {{ _("Enable the raw-footage render pipeline") }}{{ help(_("Master switch for turning raw /ipcam footage into videos: harvesting, the render queue, startup recovery and retention cleanup. Already downloaded chunks are kept when off.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.render_tab_visible" />
-                        {{ _("Show the \"Raw Files\" subtab") }}{{ help(_("Cosmetic only: hides the Raw Files subtab from the BambuCam tab. The render pipeline keeps working in the background.") ) }}
+                        {{ _('Show the "Raw Files" subtab') }}{{ help(_("Cosmetic only: hides the Raw Files subtab from the BambuCam tab. The render pipeline keeps working in the background.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.auto_download_ipcam" />
-                        {{ _("Auto-download /ipcam chunks when a print finishes") }}{{ help(_("Harvests this print's raw /ipcam footage into the Raw Files tab when the print ends, ready to concat and render. Live webcam stream is paused during the harvest.") ) }}
+                        {{ _("Auto-download /ipcam chunks when a print finishes") }}{{ help(_("Harvests this print's raw /ipcam footage into the Raw Files tab when the print ends, ready to concat and render. Live webcam stream is paused during the harvest.")) }}
                     </label>
                     <div class="bambucam_copy_note">
                         <i class="fas fa-exclamation-triangle"></i>{{ _("Harvesting raw /ipcam footage is slow, touchscreen display can feel sluggish while a harvest runs.") }}
@@ -412,18 +425,18 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.auto_render_new_groups" />
-                        {{ _("Auto-render freshly downloaded groups (default preset, idle only)") }}{{ help(_("When a harvest downloads a group completely, queue a render with the default preset — same job as the Concat + Render button. Queue's idle gate still applies.") ) }}
+                        {{ _("Auto-render freshly downloaded groups (default preset, idle only)") }}{{ help(_("When a harvest downloads a group completely, queue a render with the default preset — same job as the Concat + Render button. Queue's idle gate still applies.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.raw_thumb_from_gcode" />
-                        {{ _("Use the print job's gcode preview as the thumbnail") }}{{ help(_("Off by default. Uses the print job's slicer plate preview (from Bambu Connector) as the rendered clip's thumbnail instead of a frame from the video. Falls back to a video frame when no preview is found.") ) }}
+                        {{ _("Use the print job's gcode preview as the thumbnail") }}{{ help(_("Off by default. Uses the print job's slicer plate preview (from Bambu Connector) as the rendered clip's thumbnail instead of a frame from the video. Falls back to a video frame when no preview is found.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Default preset") }}{{ help(_("Encode profile preselected for a render. Fast 720p: 1280 px, 5×, smallest/quickest (Pi default). Medium 1080p: 1920 px, 2×, balanced. Quality 1080p: 1920 px, real-time, best but slow. Original: full res, archival, slowest.") ) }}
+                    {{ _("Default preset") }}{{ help(_("Encode profile preselected for a render. Fast 720p: 1280 px, 5×, smallest/quickest (Pi default). Medium 1080p: 1920 px, 2×, balanced. Quality 1080p: 1920 px, real-time, best but slow. Original: full res, archival, slowest.")) }}
                 </label>
                 <div class="controls">
                     <select data-bind="value: settings.plugins.bambucam.default_preset">
@@ -440,13 +453,13 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.render_only_when_idle" />
-                        {{ _("Render only when the printer is idle") }}{{ help(_("Queued renders wait until no print is running, so ffmpeg never competes with an active print for CPU. Turn off to render immediately.") ) }}
+                        {{ _("Render only when the printer is idle") }}{{ help(_("Queued renders wait until no print is running, so ffmpeg never competes with an active print for CPU. Turn off to render immediately.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Max queue size") }}{{ help(_("Maximum number of renders waiting in the queue; further requests are rejected until one finishes. Default 10.") ) }}
+                    {{ _("Max queue size") }}{{ help(_("Maximum number of renders waiting in the queue; further requests are rejected until one finishes. Default 10.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -457,7 +470,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Render timeout (s)") }}{{ help(_("A render that runs longer than this is aborted and marked failed. 0 = default (1800 s / 30 min). Raise for the Original preset on slow hardware.") ) }}
+                    {{ _("Render timeout (s)") }}{{ help(_("A render that runs longer than this is aborted and marked failed. 0 = default (1800 s / 30 min). Raise for the Original preset on slow hardware.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -472,13 +485,13 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.move_to_trash" />
-                        {{ _("Move deleted files to trash first (soft-delete)") }}{{ help(_("Deleting a raw-footage group moves it to a trash folder instead of removing it right away; trash is purged by the retention sweep. Off = delete immediately.") ) }}
+                        {{ _("Move deleted files to trash first (soft-delete)") }}{{ help(_("Deleting a raw-footage group moves it to a trash folder instead of removing it right away; trash is purged by the retention sweep. Off = delete immediately.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Chunk retention (days)") }}{{ help(_("Rendered groups are cleaned this many days after their render (0 = keep forever); trash entries older than this are purged. Groups that were never rendered are exempt.") ) }}
+                    {{ _("Chunk retention (days)") }}{{ help(_("Rendered groups are cleaned this many days after their render (0 = keep forever); trash entries older than this are purged. Groups that were never rendered are exempt.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -489,7 +502,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Stale lock timeout (s)") }}{{ help(_("If a render crashes it leaves a lockfile behind; locks older than this are reclaimed at startup and the job is marked failed. Default 86400 (1 day).") ) }}
+                    {{ _("Stale lock timeout (s)") }}{{ help(_("If a render crashes it leaves a lockfile behind; locks older than this are reclaimed at startup and the job is marked failed. Default 86400 (1 day).")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -507,18 +520,18 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.autorestart" />
-                        {{ _("Automatically restart the stream server after crashes") }}{{ help(_("Restarts the stream server when it exits unexpectedly, up to 'Max restarts' within the restart window below.") ) }}
+                        {{ _("Automatically restart the stream server after crashes") }}{{ help(_("Restarts the stream server when it exits unexpectedly, up to 'Max restarts' within the restart window below.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.loghttp" />
-                        {{ _("Log HTTP requests of the stream server (debug)") }}{{ help(_("Writes every HTTP request to the stream server into its own rotating log file (plugin_bambucam_http.log). Only needed for debugging.") ) }}
+                        {{ _("Log HTTP requests of the stream server (debug)") }}{{ help(_("Writes every HTTP request to the stream server into its own rotating log file (plugin_bambucam_http.log). Only needed for debugging.")) }}
                     </label>
                 </div>
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Max restarts") }}{{ help(_("Give up auto-restarting after this many crashes within the restart window. Only used when auto-restart is enabled.") ) }}
+                    {{ _("Max restarts") }}{{ help(_("Give up auto-restarting after this many crashes within the restart window. Only used when auto-restart is enabled.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -529,7 +542,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Restart window (seconds)") }}{{ help(_("Time window over which the crash count is measured. Only used when auto-restart is enabled.") ) }}
+                    {{ _("Restart window (seconds)") }}{{ help(_("Time window over which the crash count is measured. Only used when auto-restart is enabled.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -544,7 +557,7 @@
             </p>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("ffmpeg path") }}{{ help(_("Full path to the ffmpeg binary used by the Raw Files render pipeline. Empty = OctoPrint's webcam ffmpeg. 'Test' runs it with -version.") ) }}
+                    {{ _("ffmpeg path") }}{{ help(_("Full path to the ffmpeg binary used by the Raw Files render pipeline. Empty = OctoPrint's webcam ffmpeg. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
                     <input type="text"
@@ -559,7 +572,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("ffprobe path") }}{{ help(_("Full path to ffprobe, used to read chunk durations and resolutions. Empty = the ffprobe next to the ffmpeg above. 'Test' runs it with -version.") ) }}
+                    {{ _("ffprobe path") }}{{ help(_("Full path to ffprobe, used to read chunk durations and resolutions. Empty = the ffprobe next to the ffmpeg above. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
                     <input type="text"
@@ -574,7 +587,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("ffmpeg threads") }}{{ help(_("CPU threads ffmpeg uses to encode. 1 (default) keeps a Pi responsive; raise for faster renders; 0 = all cores. Applies to both the Raw Files render and the printer-timelapse .avi→.mp4 conversion.") ) }}
+                    {{ _("ffmpeg threads") }}{{ help(_("CPU threads ffmpeg uses to encode. 1 (default) keeps a Pi responsive; raise for faster renders; 0 = all cores. Applies to both the Raw Files render and the printer-timelapse .avi→.mp4 conversion.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"
@@ -591,9 +604,10 @@
                             data-bind="click: fetchInfo, enable: !fetchingInfo()">
                         <i class="fas fa-info-circle"></i> {{ _("Query stream server (/?info)") }}
                     </button>
-                    {{ help(_("Fetches live stats from the local stream server (the access code is never returned). The server must be running.") ) }}
+                    {{ help(_("Fetches live stats from the local stream server (the access code is never returned). The server must be running.")) }}
                     <span data-bind="visible: fetchingInfo()"><i class="fas fa-spinner fa-spin"></i></span>
-                    <span class="text-error" data-bind="visible: infoError(), text: infoError"></span>
+                    <span class="text-error"
+                          data-bind="visible: infoError(), text: infoError"></span>
                     <pre style="margin-top: 5px;
                                 max-height: 250px;
                                 overflow: auto"
@@ -605,8 +619,8 @@
     <p>
         <small>
             {{ _("Powered by") }} <a href="https://github.com/disconn3ct/webcamd-bambu"
-    target="_blank"
-    rel="noreferrer">webcamd-bambu</a> (GPL-3.0)
+                                     target="_blank"
+                                     rel="noreferrer">webcamd-bambu</a> (GPL-3.0)
             {{ _("by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct.") }}
         </small>
     </p>

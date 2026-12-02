@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import flask
 import pytest
+from werkzeug.exceptions import NotFound
 
 
 @pytest.fixture()
@@ -32,9 +33,7 @@ def render_plugin(plugin, tmp_path):
     plugin.get_plugin_data_folder = MagicMock(return_value=str(tmp_path))
     plugin._settings.get = MagicMock(return_value="")
     plugin._settings.global_get = MagicMock(return_value="")
-    plugin._settings.global_get_basefolder = MagicMock(
-        return_value=str(tmp_path / "tl")
-    )
+    plugin._settings.global_get_basefolder = MagicMock(return_value=str(tmp_path / "tl"))
     (tmp_path / "tl").mkdir()
     return plugin
 
@@ -154,9 +153,7 @@ class TestDeleteChunks:
     PID = "2026-06-23_1200__x"
 
     def test_delete_chunks_bad_id(self, render_plugin, app):
-        result = _json(
-            render_plugin, "delete_chunks", {"print_id": "../x"}, app
-        )
+        result = _json(render_plugin, "delete_chunks", {"print_id": "../x"}, app)
         assert result["reason"] == "bad_id"
 
     def test_delete_chunks_unknown_group(self, render_plugin, app):
@@ -201,15 +198,9 @@ class TestDeleteChunks:
         )
         assert result["ok"] is True
         # Both slots of the 20260623 recording are gone; the other stays.
-        assert not os.path.exists(
-            os.path.join(group, "ipcam-record.20260623.0.avi")
-        )
-        assert not os.path.exists(
-            os.path.join(group, "ipcam-record.20260623.1.avi")
-        )
-        assert os.path.exists(
-            os.path.join(group, "ipcam-record.20260624.0.avi")
-        )
+        assert not os.path.exists(os.path.join(group, "ipcam-record.20260623.0.avi"))
+        assert not os.path.exists(os.path.join(group, "ipcam-record.20260623.1.avi"))
+        assert os.path.exists(os.path.join(group, "ipcam-record.20260624.0.avi"))
 
     def test_delete_rewrites_order_json(self, render_plugin, app):
         import json
@@ -263,7 +254,7 @@ class TestDeleteChunks:
 class TestRawThumbGet:
     def test_raw_thumb_rejects_bad_id(self, render_plugin, app):
         with app.test_request_context("/?raw_thumb=../escape"):
-            with pytest.raises(Exception):
+            with pytest.raises(NotFound):
                 render_plugin.on_api_get(flask.request)
 
     def test_event_dispatch_does_not_crash(self, render_plugin):

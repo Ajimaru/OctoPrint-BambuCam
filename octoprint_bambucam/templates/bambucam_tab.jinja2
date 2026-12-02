@@ -1,10 +1,12 @@
 <div class="bambucam_tab_content">
     <ul class="nav nav-pills bambucam_subtabs">
         <li data-bind="css: { active: activeSub() === 'timelapse' }">
-            <a href="#" data-bind="click: function() { showSub('timelapse'); }">{{ _("Timelapse") }}</a>
+            <a href="#"
+               data-bind="click: function() { showSub('timelapse'); }">{{ _("Timelapse") }}</a>
         </li>
         <li data-bind="css: { active: activeSub() === 'raw' }, visible: renderTabVisible">
-            <a href="#" data-bind="click: function() { showSub('raw'); }">{{ _("Raw Files") }}</a>
+            <a href="#"
+               data-bind="click: function() { showSub('raw'); }">{{ _("Raw Files") }}</a>
         </li>
     </ul>
     <!-- ══ Subtab: Timelapse (existing SD-card workflow) ════════════════ -->
@@ -17,7 +19,8 @@
         <div class="bambucam_timelapse_toolbar">
             <button class="btn"
                     data-bind="click: refreshTimelapses, enable: !timelapseLoading()">
-                <i class="fas fa-sync" data-bind="css: { 'fa-spin': timelapseLoading }"></i>
+                <i class="fas fa-sync"
+                   data-bind="css: { 'fa-spin': timelapseLoading }"></i>
                 {{ _("Refresh list") }}
             </button>
             <!-- admin-only batch actions -->
@@ -120,20 +123,23 @@
                             <img class="bambucam_thumb"
                                  data-bind="attr: { src: thumbUrl }, visible: thumbOk, click: $root.showThumbnail, event: { error: $root.onThumbError }"
                                  alt="{{ _('Preview') }}" />
-                            <span class="bambucam_thumb_none" data-bind="visible: !thumbOk()"><i class="fas fa-film"></i></span>
+                            <span class="bambucam_thumb_none"
+                                  data-bind="visible: !thumbOk()"><i class="fas fa-film"></i></span>
                         </td>
                         <td class="bambucam_col_details">
-                            <div class="bambucam_detail_name" data-bind="text: name"></div>
+                            <div class="bambucam_detail_name" data-bind="text: name">
+                            </div>
                             <!-- Real date (copied file's mtime or recorded PrintDone time) -->
                             <div class="bambucam_detail_meta bambucam_date_corrected"
-                                 data-bind="visible: dateCorrected, text: date, attr: { title: '{{ _("Real time. Printer SD date is wrong in LAN-only mode:") }} ' + dateRaw }">
+                                 data-bind="visible: dateCorrected, text: date, attr: { title: '{{ _('Real time. Printer SD date is wrong in LAN-only mode:') }} ' + dateRaw }">
                             </div>
                             <!-- No trustworthy date: do not show the bogus camera-clock date -->
                             <div class="bambucam_detail_meta bambucam_date_unknown"
-                                 data-bind="visible: dateUnreliable, attr: { title: '{{ _("Printer date is unreliable in LAN-only mode:") }} ' + dateRaw }">
+                                 data-bind="visible: dateUnreliable, attr: { title: '{{ _('Printer date is unreliable in LAN-only mode:') }} ' + dateRaw }">
                                 {{ _("Date unknown") }}
                             </div>
-                            <div class="bambucam_detail_meta" data-bind="text: sizeText"></div>
+                            <div class="bambucam_detail_meta" data-bind="text: sizeText">
+                            </div>
                         </td>
                         <td>
                             <span class="label label-success"
@@ -145,7 +151,9 @@
                             </div>
                             <div class="progress progress-info bambucam_row_progress"
                                  data-bind="visible: converting">
-                                <div class="bar" data-bind="style: { width: convertProgress() + '%' }"></div>
+                                <div class="bar"
+                                     data-bind="style: { width: convertProgress() + '%' }">
+                                </div>
                                 <span class="bambucam_progress_label">
                                     <i class="fas fa-film"></i>
                                     {{ _("Converting") }}
@@ -154,13 +162,17 @@
                             </div>
                             <div class="progress bambucam_row_progress"
                                  data-bind="visible: progress() >= 0">
-                                <div class="bar" data-bind="style: { width: progress() + '%' }"></div>
+                                <div class="bar"
+                                     data-bind="style: { width: progress() + '%' }">
+                                </div>
                                 <span class="bambucam_progress_label">
                                     <span data-bind="text: progress() + '%'"></span>
-                                    <span class="bambucam_eta" data-bind="visible: etaText, text: etaText"></span>
+                                    <span class="bambucam_eta"
+                                          data-bind="visible: etaText, text: etaText"></span>
                                 </span>
                             </div>
-                            <span class="text-error" data-bind="visible: rowError, text: rowError"></span>
+                            <span class="text-error"
+                                  data-bind="visible: rowError, text: rowError"></span>
                         </td>
                     </tr>
                 </tbody>
@@ -178,7 +190,8 @@
                         data-bind="click: convertAllLocal, enable: localAvi().length > 0 && !convertRunning() && !printActive()">
                     <i class="fas fa-film"></i> {{ _("Convert all") }}
                 </button>
-                <span class="text-warning" data-bind="visible: printActive()"><small>{{ _("Disabled while a print is running.") }}</small></span>
+                <span class="text-warning"
+                      data-bind="visible: printActive()"><small>{{ _("Disabled while a print is running.") }}</small></span>
             </div>
             <table class="table table-hover">
                 <thead>
@@ -196,14 +209,17 @@
                         <td>
                             <div class="progress progress-info bambucam_row_progress"
                                  data-bind="visible: converting">
-                                <div class="bar" data-bind="style: { width: convertProgress() + '%' }"></div>
+                                <div class="bar"
+                                     data-bind="style: { width: convertProgress() + '%' }">
+                                </div>
                                 <span class="bambucam_progress_label">
                                     <i class="fas fa-film"></i>
                                     {{ _("Converting") }}
                                     <span data-bind="text: convertProgress() + '%'"></span>
                                 </span>
                             </div>
-                            <span class="text-error" data-bind="visible: rowError, text: rowError"></span>
+                            <span class="text-error"
+                                  data-bind="visible: rowError, text: rowError"></span>
                         </td>
                         <td>
                             <button class="btn btn-mini"

@@ -66,9 +66,7 @@ class TestSource:
         from octoprint_bambucam.gcode_thumb import _contained_plate
 
         plugin_data, _ = _make_connector_thumb(tmp_path, "x.gcode.3mf")
-        thumbs = os.path.join(
-            os.path.dirname(plugin_data), "bambu_connector", "thumbs"
-        )
+        thumbs = os.path.join(os.path.dirname(plugin_data), "bambu_connector", "thumbs")
         # place a plate outside the thumbs dir and point at it via ..
         outside = tmp_path / "data" / "evil"
         outside.mkdir()
