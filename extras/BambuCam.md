@@ -38,7 +38,7 @@ featuredimage: /assets/img/plugins/BambuCam/stream.png
 # Compatibility
 
 compatibility:
-  # OctoPrint 1.10.0 and up (matches the CI smoke matrix and dependency).
+  # OctoPrint 1.10.0 and up (checked by __plugin_check__).
   octoprint:
     - 1.10.0
 

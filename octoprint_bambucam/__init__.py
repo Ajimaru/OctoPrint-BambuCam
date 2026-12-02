@@ -21,6 +21,10 @@ import flask
 import octoprint.plugin
 from octoprint.access.permissions import Permissions
 from octoprint.schema.webcam import RatioEnum, Webcam, WebcamCompatibility
+from octoprint.util.version import (
+    get_octoprint_version_string,
+    is_octoprint_compatible,
+)
 from octoprint.webcams import WebcamNotAbleToTakeSnapshotException
 
 from . import bambu_connector, connector_led, render_presets
@@ -1071,6 +1075,24 @@ class BambucamPlugin(
             self._identifier,
             {"type": "daemon_state", "state": state, "detail": detail},
         )
+
+
+# Minimum OctoPrint, checked here instead of a pip requirement, which could
+# upgrade the host's OctoPrint.
+OCTOPRINT_COMPAT = ">=1.10.0"
+
+
+def __plugin_check__():
+    """Keep the plugin off OctoPrint versions it does not support."""
+    if is_octoprint_compatible(OCTOPRINT_COMPAT):
+        return True
+    logging.getLogger("octoprint.plugins.bambucam").error(
+        "BambuCam requires OctoPrint %s, but this is OctoPrint %s. "
+        "The plugin will not be loaded. Please update OctoPrint.",
+        OCTOPRINT_COMPAT,
+        get_octoprint_version_string(),
+    )
+    return False
 
 
 __plugin_name__ = "BambuCam"
