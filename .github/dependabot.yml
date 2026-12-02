@@ -1,38 +1,40 @@
+# Dependency updates, shared by all plugin repos: once a month, one grouped pull
+# request per ecosystem with minor and major updates. Patch releases are skipped;
+# security fixes still arrive through Dependabot security updates.
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
+  - package-ecosystem: github-actions
     directory: "/"
-    target-branch: "dev"
+    target-branch: dev
     schedule:
-      interval: "monthly"
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       github-actions:
         patterns:
           - "*"
-
-  - package-ecosystem: "pip"
-    directory: "/"
-    target-branch: "dev"
-    schedule:
-      interval: "monthly"
-    open-pull-requests-limit: 5
-    groups:
-      dev-dependencies:
-        dependency-type: "development"
-        patterns:
-          - "*"
-      # Major bumps are deliberately not listed here: they stay individual
-      # PRs, since those are the ones that actually break things.
-      production-dependencies:
-        dependency-type: "production"
-        patterns:
-          - "*"
         update-types:
-          - "minor"
-    # Patch bumps are ignored to keep PR volume low; security fixes still
-    # arrive through Dependabot security alerts, which ignore this filter.
+          - minor
+          - major
     ignore:
       - dependency-name: "*"
         update-types:
-          - "version-update:semver-patch"
+          - version-update:semver-patch
+
+  - package-ecosystem: pip
+    directory: "/"
+    target-branch: dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      pip:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - major
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
