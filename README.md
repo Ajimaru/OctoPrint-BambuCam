@@ -384,15 +384,9 @@ systeminfo bundle when opening a bug report.
 
 [![CI][b-ci]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/ci.yml?query=branch%3Amain)
 [![Docs workflow][b-docs]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/docs.yml?query=branch%3Amain)
-[![i18n][b-i18n]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/i18n.yml?query=branch%3Amain)
-[![Lint][b-lint]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/lint.yml?query=branch%3Amain)
-[![Bandit SARIF][b-bandit]](https://github.com/Ajimaru/OctoPrint-BambuCam/actions/workflows/bandit-sarif.yml?query=branch%3Amain)
 
 [b-ci]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white
 [b-docs]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/docs.yml?branch=main&style=flat-square&label=docs&logo=githubactions&logoColor=white
-[b-i18n]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/i18n.yml?branch=main&style=flat-square&label=i18n&logo=githubactions&logoColor=white
-[b-lint]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/lint.yml?branch=main&style=flat-square&label=Lint&logo=githubactions&logoColor=white
-[b-bandit]: https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-BambuCam/bandit-sarif.yml?branch=main&style=flat-square&label=Bandit%20SARIF&logo=githubactions&logoColor=white
 
 ### 🧪 2. Code Quality & Formatting
 

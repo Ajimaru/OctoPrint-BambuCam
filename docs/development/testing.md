@@ -43,6 +43,6 @@ or touching a printer.
 
 ## CI
 
-The `ci` workflow (`.github/workflows/ci.yml`) runs the suite; `lint`,
-`bandit-sarif`, `codeql` and `i18n` workflows cover style, security and
-catalogs.
+The `ci` workflow (`.github/workflows/ci.yml`) runs the lint hooks, the suite
+on every supported OctoPrint and Python version, a build-and-load check of the
+wheel and the catalog check; the `codeql` workflow covers security.
