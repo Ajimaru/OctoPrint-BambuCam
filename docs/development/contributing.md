@@ -1,8 +1,6 @@
 # Contributing
 
-The canonical guide is
-[CONTRIBUTING.md](https://github.com/Ajimaru/OctoPrint-BambuCam/blob/main/CONTRIBUTING.md)
-in the repo. The essentials:
+The essentials:
 
 ## Setup
 

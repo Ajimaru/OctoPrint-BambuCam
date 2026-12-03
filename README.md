@@ -316,12 +316,9 @@ involved: **timelapse management** over FTPS (TCP 990) and the **light toggle**
 over the printer's local MQTT broker (TCP 8883) — both using the same LAN access
 code.
 
-## Contributing
+## Code of Conduct
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for
-detailed guidelines and instructions.
-
-Please also follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## License
 
