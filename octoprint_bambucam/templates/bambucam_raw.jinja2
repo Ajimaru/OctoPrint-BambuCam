@@ -64,12 +64,13 @@
     <thead>
         <tr>
             <th class="bambucam_col_thumb">{{ _("Preview") }}</th>
-            <th>{{ _("Print Job") }}</th>
-            <th>{{ _("Duration") }}</th>
-            <th>{{ _("Resolution") }}</th>
-            <th>{{ _("Size") }}</th>
-            <th>{{ _("Status") }}</th>
-            <th></th>
+            <th class="bambucam_raw_col_job">{{ _("Print Job") }}</th>
+            <th class="bambucam_raw_col_duration">{{ _("Duration") }}</th>
+            <th class="bambucam_raw_col_resolution">{{ _("Resolution") }}</th>
+            <th class="bambucam_raw_col_size">{{ _("Size") }}</th>
+            <th class="bambucam_raw_col_status">{{ _("Status") }}</th>
+            <th class="bambucam_raw_col_actions"
+                data-bind="visible: $root.loginState.isAdmin()"></th>
         </tr>
     </thead>
     <tbody data-bind="foreach: rawGroups">
@@ -81,7 +82,7 @@
                 <span class="bambucam_thumb_none"
                       data-bind="visible: !hasThumb()"><i class="fas fa-film"></i></span>
             </td>
-            <td>
+            <td class="bambucam_raw_col_job">
                 <a href="#" data-bind="click: function() { expanded(!expanded()); }">
                     <i class="fas"
                        data-bind="css: { 'fa-caret-down': expanded, 'fa-caret-right': !expanded() }"></i>

@@ -105,6 +105,68 @@
     width: 5em;
 }
 
+/* Raw Files library: fixed widths so the table fits OctoPrint's tab; the print id
+   wraps and the action column stacks its select and buttons. */
+#tab_plugin_bambucam .bambucam_raw_table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+#tab_plugin_bambucam .bambucam_raw_table th,
+#tab_plugin_bambucam .bambucam_raw_table td {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_table .bambucam_col_thumb {
+    width: 72px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_table .bambucam_thumb {
+    width: 72px;
+    height: 45px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_job {
+    word-break: break-all;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_duration {
+    width: 60px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_resolution {
+    width: 72px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_size {
+    width: 64px;
+    white-space: nowrap;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_status {
+    width: 72px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_col_actions {
+    width: 96px;
+}
+
+#tab_plugin_bambucam .bambucam_raw_table td select,
+#tab_plugin_bambucam .bambucam_raw_table td .btn {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 4px;
+    white-space: normal;
+}
+
+#tab_plugin_bambucam .bambucam_raw_table td select {
+    height: 26px;
+    padding: 2px 2px;
+    font-size: 12px;
+}
+
 #tab_plugin_bambucam .bambucam_col_printid {
     overflow: hidden;
     text-overflow: ellipsis;
