@@ -201,6 +201,11 @@ $(function () {
             }
             return (v >= 10 ? Math.round(v) : v.toFixed(1)) + " " + units[i];
         });
+        /**
+         * Switch between the Timelapse and Raw Files subtabs; the raw library loads on first open.
+         *
+         * @param {string} which - `timelapse` or `raw`.
+         */
         self.showSub = function (which) {
             self.activeSub(which);
             if (which === "raw" && !self._rawLoaded) {
@@ -216,12 +221,17 @@ $(function () {
         self.sortedTimelapseFiles = ko.pureComputed(function () {
             var files = self.timelapseFiles().slice();
             var sort = self.timelapseSort();
-            // Date order sorts by the same date the row displays: the real
-            // corrected date (copied file's mtime or recorded PrintDone time)
-            // when we have one, else the name-derived camera-clock date. Both
-            // are "YYYY-MM-DD HH:MM" strings, so string compare is
-            // chronological. Sorting by name instead would follow the frozen
-            // camera clock and scatter corrected entries through the list.
+            /**
+             * Date order sorts by the same date the row displays: the real
+             * corrected date (copied file's mtime or recorded PrintDone time)
+             * when we have one, else the name-derived camera-clock date. Both
+             * are "YYYY-MM-DD HH:MM" strings, so string compare is
+             * chronological. Sorting by name instead would follow the frozen
+             * camera clock and scatter corrected entries through the list.
+             *
+             * @param {Object} f - Timelapse row.
+             * @returns {string} Sort key.
+             */
             var dateKey = function (f) {
                 return (f.dateCorrected ? f.date : f.dateRaw) || "";
             };
@@ -241,6 +251,11 @@ $(function () {
             }[sort];
             return cmp ? files.sort(cmp) : files;
         });
+        /**
+         * Set the sort order of the timelapse list.
+         *
+         * @param {string} order - `name_desc`, `date_desc` or `size_desc`.
+         */
         self.setTimelapseSort = function (order) {
             self.timelapseSort(order);
         };
@@ -453,6 +468,12 @@ $(function () {
             return n.toFixed(i === 0 ? 0 : 1) + " " + units[i];
         };
 
+        /**
+         * Find a timelapse row by its SD-card file name.
+         *
+         * @param {string} name - File name.
+         * @returns {Object|undefined} Row.
+         */
         self._rowByName = function (name) {
             return self.timelapseFiles().find(function (f) {
                 return f.name === name;
@@ -524,6 +545,12 @@ $(function () {
             return row;
         };
 
+        /**
+         * Find a local `.avi` row by file name.
+         *
+         * @param {string} name - File name.
+         * @returns {Object|undefined} Row.
+         */
         self._localRowByName = function (name) {
             return self.localAvi().find(function (f) {
                 return f.name === name;
@@ -541,6 +568,11 @@ $(function () {
             );
         };
 
+        /**
+         * Start converting local `.avi` files to `.mp4`; progress arrives as `convert_op` pushes.
+         *
+         * @param {string[]} names - Files to convert.
+         */
         self._startConvert = function (names) {
             if (names.length === 0 || self.convertRunning()) return;
             self.convertRunning(true);
@@ -570,10 +602,16 @@ $(function () {
                 });
         };
 
+        /**
+         * Convert one local `.avi` file.
+         *
+         * @param {Object} row - Row of the local file list.
+         */
         self.convertOneLocal = function (row) {
             self._startConvert([row.name]);
         };
 
+        /** Convert every listed local `.avi` file. */
         self.convertAllLocal = function () {
             self._startConvert(
                 self.localAvi().map(function (r) {
@@ -582,6 +620,12 @@ $(function () {
             );
         };
 
+        /**
+         * Start a copy, move or delete batch for the selected rows; progress arrives as
+         * `timelapse_op` pushes.
+         *
+         * @param {string} command - `copy_timelapses`, `move_timelapses` or `delete_timelapses`.
+         */
         self._startOp = function (command) {
             var names = self.selectedNames();
             if (names.length === 0) return;
@@ -612,6 +656,11 @@ $(function () {
                 });
         };
 
+        /**
+         * Show why the server refused a batch.
+         *
+         * @param {string} reason - `busy`, `printing`, `bad_name` or `error`.
+         */
         self._opRejected = function (reason) {
             var messages = {
                 busy: gettext("An operation is already running."),
@@ -708,6 +757,7 @@ $(function () {
             self._autoSyncToast = undefined;
         };
 
+        /** Copy the selected timelapses; asks first if some were copied before. */
         self.copySelected = function () {
             // Files already present in the timelapse folder (server set
             // `copied`) would land as a `-N` numbered duplicate. Warn first and
@@ -742,6 +792,10 @@ $(function () {
             });
         };
 
+        /**
+         * Move the selected timelapses after confirmation; the SD original is deleted only after
+         * a byte-for-byte verify.
+         */
         self.moveSelected = function () {
             var names = self.selectedNames();
             self._confirmDestructive(gettext("Move timelapses"), names, function () {
@@ -749,6 +803,7 @@ $(function () {
             });
         };
 
+        /** Delete the selected timelapses from the SD card after confirmation. */
         self.deleteSelected = function () {
             var names = self.selectedNames();
             self._confirmDestructive(gettext("Delete timelapses"), names, function () {
@@ -856,6 +911,12 @@ $(function () {
             }
         };
 
+        /**
+         * Text for a failed row of a batch.
+         *
+         * @param {string} reason - Machine-readable reason from the server.
+         * @returns {string} Localized text.
+         */
         self._opRowReason = function (reason) {
             var messages = {
                 no_space: gettext("Not enough free disk space"),
@@ -932,6 +993,12 @@ $(function () {
             self._refreshTimelapse();
         };
 
+        /**
+         * Text for a copy whose `.avi` → `.mp4` conversion did not happen.
+         *
+         * @param {string} reason - `transcode_failed`, `no_ffmpeg` or `printing`.
+         * @returns {string} Localized text.
+         */
         self._transcodeWarning = function (reason) {
             var messages = {
                 transcode_failed: gettext("Copied, but .avi→.mp4 conversion failed"),
@@ -1036,10 +1103,12 @@ $(function () {
             }
         };
 
+        /** Copy the snapshot URL to the clipboard. */
         self.copySnapshotUrl = function () {
             self.copyToClipboard(self.snapshotUrlDisplay());
         };
 
+        /** Copy the stream URL to the clipboard. */
         self.copyStreamUrl = function () {
             self.copyToClipboard(self.streamUrlDisplay());
         };
@@ -1160,6 +1229,7 @@ $(function () {
         self._sendLed = function (target) {
             self.ledBusy(true);
             self._ledPending = null;
+            /** Undo the optimistic light state, unless a newer request is queued, and show an error. */
             var fail = function () {
                 // only revert the UI if no newer intent is queued
                 if (self._ledPending === null) self.ledOn(!target);
@@ -1274,6 +1344,10 @@ $(function () {
                 });
         };
 
+        /**
+         * Test the camera connection with the values in the dialog; in auto mode the server uses
+         * the access code from the Bambu Connector.
+         */
         self.testConnection = function () {
             var plugin = self.settings.plugins.bambucam;
             self.testing(true);
@@ -1359,6 +1433,7 @@ $(function () {
             });
         };
 
+        /** OctoPrint callback: poll the daemon status every 10 s and check connector and ffmpeg. */
         self.onSettingsShown = function () {
             self._fetchStatus();
             self._statusTimer = setInterval(self._fetchStatus, 10000);
@@ -1366,10 +1441,15 @@ $(function () {
             self.fetchFfmpegStatus();
         };
 
+        /** OctoPrint callback: stop the status polling. */
         self.onSettingsHidden = function () {
             clearInterval(self._statusTimer);
         };
 
+        /**
+         * OctoPrint callback: reload the stream (the daemon may have restarted on a new port) and
+         * apply the Raw Files subtab visibility.
+         */
         self.onSettingsSaved = function () {
             // daemon may have been restarted with a new port → reconnect stream
             setTimeout(self._loadStream, 2000);
@@ -1379,6 +1459,7 @@ $(function () {
             }
         };
 
+        /** OctoPrint callback: expose the settings and apply the Raw Files subtab visibility. */
         self.onBeforeBinding = function () {
             self.settings = self.settingsViewModel.settings;
             var plugin = self.settings.plugins.bambucam;
@@ -1387,6 +1468,7 @@ $(function () {
             }
         };
 
+        /** OctoPrint callback: load the stream and read whether the light can be switched. */
         self.onStartupComplete = function () {
             self._loadStream();
             self._syncHeaderBackground();
