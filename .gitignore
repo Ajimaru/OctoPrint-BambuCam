@@ -1,7 +1,7 @@
-
 # Plugin / Python
 .venv*/
 *.pyc
+.coverage
 BambuCam.egg-info
 *.swp
 *.iml
@@ -10,16 +10,3 @@ dist/
 *.egg*
 .DS_Store
 *.zip
-.ruff_cache/
-.coverage
-.pytest_cache/
-
-# Docs (MkDocs build output + Node deps for JSDoc generation)
-node_modules/
-
-# Local-only tooling configs (not consumed by CI / pre-commit).
-# Editors and local tools read these directly; the GitHub workflows do not.
-.markdownlint.json
-.markdownlintignore
-.snyk
-pyrightconfig.json
