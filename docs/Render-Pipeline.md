@@ -63,7 +63,7 @@ never fails the render/transcode, and it does not depend on OctoPrint's optional
 `raw_thumb_from_gcode` is on, the print job's slicer plate preview (Bambu
 Connector's `plate_1.png`) is used as the thumbnail instead, falling back to
 the last video frame when no preview is found — see the
-[gcode-preview thumbnails](../reference/configuration.md#raw-files-render-pipeline)
+[gcode-preview thumbnails](Configuration.md#raw-files-render-pipeline)
 note.
 
 The harvest is **stage 3 of one serial post-print worker**, not its own

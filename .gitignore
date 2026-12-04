@@ -15,7 +15,6 @@ dist/
 .pytest_cache/
 
 # Docs (MkDocs build output + Node deps for JSDoc generation)
-/site/
 node_modules/
 
 # Local-only tooling configs (not consumed by CI / pre-commit).

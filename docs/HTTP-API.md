@@ -147,7 +147,7 @@ does it fall back to our own MQTT client (TCP `8883`), reusing the monitor's
 standing socket if one is open.
 
 A click **during a print** also takes precedence over the
-[automatic chamber light](configuration.md): the automation then leaves the
+[automatic chamber light](Configuration.md): the automation then leaves the
 light alone until the next print starts. The automatic path emits the same
 `led_state` push described below, so the UI stays in sync without a monitor.
 
@@ -187,7 +187,7 @@ Response: `{ "ok": true, "files": [ { "name": "video_...avi", "size": 12345,
 present only when the local file differs (e.g. a transcoded `.mp4`).
 
 The printer's raw SD-card date is unreliable on some firmware (see the date
-note in [Configuration](configuration.md)), so each file carries exactly one of:
+note in [Configuration](Configuration.md)), so each file carries exactly one of:
 
 - **`date_corrected: true`** — `date` is a real, trustworthy time: a copied
   file's local mtime, or the print-end time recorded for this video name.
@@ -274,7 +274,7 @@ Response:
 ```
 
 `state` is `incomplete`, `chunks_ready` or `rendered` (see the
-[render pipeline](../architecture/render-pipeline.md)).
+[render pipeline](Render-Pipeline.md)).
 
 ### `render_status` / `ffprobe_status` / `render_ffmpeg_status` / `pipeline_status`
 
@@ -394,7 +394,7 @@ The plugin pushes `daemon_state` events over OctoPrint's data updater:
 The `offline` state is pushed when the printer is unreachable (powered off);
 the daemon reconnects automatically, so it is informational rather than an
 error. Its `detail` carries the child `returncode` (`75`). See
-[Printer-offline handling](../architecture/daemon.md#printer-offline-handling).
+[Printer-offline handling](Development-Guide.md#printer-offline-handling).
 
 The timelapse subsystem pushes its own progress events so the tab can update
 live without polling:
@@ -410,7 +410,7 @@ live without polling:
 - **`led_state`** — the real chamber-light state, pushed by the fallback MQTT
   monitor whenever it changes: `{ "type": "led_state", "on": true }`. (When
   BambuConnector drives the light, the UI reads the state from the GET status
-  instead.) The [automatic chamber light](configuration.md) emits the same
+  instead.) The [automatic chamber light](Configuration.md) emits the same
   message after it switches the light, so the toggle stays in sync even when no
   monitor is open; the handler ignores a push that would stomp a click still in
   flight.
