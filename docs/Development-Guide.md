@@ -643,45 +643,24 @@ The `ci` workflow (`.github/workflows/ci.yml`) runs the lint hooks, the suite
 on every supported OctoPrint and Python version, a build-and-load check of the
 wheel and the catalog check; the `codeql` workflow covers security.
 
-## Internationalization
+## Translations
 
-User-facing strings in the frontend are wrapped in OctoPrint's `gettext()` so
-they can be translated, e.g.:
+English and German are included; the interface follows OctoPrint's language setting.
 
-```js
-self.infoError(gettext("Stream server not reachable. Is it running?"));
-```
-
-### Catalog layout
-
-Translation catalogs live under `translations/` (and the compiled copy under
-`octoprint_bambucam/translations/`):
-
-```text
-translations/
-├── messages.pot                       # extraction template
-└── de/LC_MESSAGES/messages.po|.mo     # German catalog
-```
-
-`babel.cfg` configures string extraction from Python and Jinja2 templates.
-
-### Common Babel tasks
-
-```bash
-# extract translatable strings into the .pot template
-pybabel extract -F babel.cfg -o translations/messages.pot .
-
-# update existing catalogs from the template
-pybabel update -i translations/messages.pot -d translations
-
-# compile .po → .mo
-pybabel compile -d translations
-```
-
-### CI check
-
-The Translations job of the `ci` workflow (`.github/workflows/ci.yml`) verifies
-the catalogs stay in sync on pushes and pull requests.
+- Templates mark text with `{{ _("…") }}`, the JavaScript with `gettext()`. Sentences with
+  values use placeholders, `_.sprintf(gettext("… %(name)s …"), {name: …})`, never concatenated
+  pieces. In templates a literal `%` is written `%%`.
+- `gettext` only exists once OctoPrint has started: call it inside functions or getters, never
+  while a script loads.
+- Strings OctoPrint itself translates (Save, Cancel, …) take OctoPrint's German wording. All
+  catalogs are merged at runtime, so a different translation would also change OctoPrint's own
+  interface.
+- The catalogs are `translations/messages.pot` and
+  `translations/<locale>/LC_MESSAGES/messages.po` with its compiled `.mo`. Both files are copied
+  to `octoprint_bambucam/translations/`: templates read the `.mo`, the JavaScript strings come
+  from the `.po`. `translations/README.txt` has the pybabel commands.
+- The Translations job of the CI workflow fails when `messages.pot` or a catalog no longer
+  matches the sources.
 
 ## Releases
 

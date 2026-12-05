@@ -5,6 +5,8 @@
 BambuCam brings the camera of Bambu Lab printers into OctoPrint and manages the timelapses the
 printer records. Settings are described on the [Configuration](Configuration.md) page.
 
+The interface follows OctoPrint's language setting; English and German are included.
+
 ## Supported printers
 
 | Series    | Camera stream | Timelapse manager (FTPS) | Light toggle (MQTT) | Tested |

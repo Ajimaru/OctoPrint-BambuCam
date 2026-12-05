@@ -15,8 +15,10 @@ Update an existing catalog after the template changed:
 Compile catalogs into the .mo files OctoPrint loads at runtime:
     pybabel compile -d translations -l de
 
-To bundle a translation with the plugin, the compiled catalog must also live
-under octoprint_bambucam/translations/<locale>/LC_MESSAGES/:
+To bundle a translation with the plugin, copy the catalog and the compiled
+file to octoprint_bambucam/translations/<locale>/LC_MESSAGES/. Templates use
+the .mo; OctoPrint reads the JavaScript strings from the .po, so both are
+needed:
     mkdir -p octoprint_bambucam/translations/de/LC_MESSAGES
-    cp translations/de/LC_MESSAGES/messages.mo \
+    cp translations/de/LC_MESSAGES/messages.{po,mo} \
        octoprint_bambucam/translations/de/LC_MESSAGES/
