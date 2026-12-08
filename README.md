@@ -108,8 +108,8 @@ Every status and quality badge of this project, grouped by topic.
 [![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat-square&labelColor=ef8336&logo=python&logoColor=white)](https://pycqa.github.io/isort/)
 [![Code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=flat-square&logo=prettier&logoColor=white)](https://github.com/prettier/prettier)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=flat-square&logo=pre-commit&logoColor=white)](https://pre-commit.com/)
-[![Codacy](https://img.shields.io/codacy/grade/75d9ec1b49a64a3aae3615e21e6ff2ce?style=flat-square&logo=codacy&logoColor=white)](https://app.codacy.com/gh/Ajimaru/OctoPrint-BambuCam/dashboard)
-[![Coverage](https://img.shields.io/codecov/c/github/Ajimaru/OctoPrint-BambuCam?style=flat-square&logo=codecov&logoColor=white)](https://codecov.io/gh/Ajimaru/OctoPrint-BambuCam)
+[![Codacy](https://img.shields.io/codacy/grade/75d9ec1b49a64a3aae3615e21e6ff2ce/main?style=flat-square&logo=codacy&logoColor=white)](https://app.codacy.com/gh/Ajimaru/OctoPrint-BambuCam/dashboard?branch=main)
+[![Coverage](https://img.shields.io/codecov/c/github/Ajimaru/OctoPrint-BambuCam/main?style=flat-square&logo=codecov&logoColor=white)](https://app.codecov.io/gh/Ajimaru/OctoPrint-BambuCam/tree/main)
 
 ### 🔄 Release
 
