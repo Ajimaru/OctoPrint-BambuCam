@@ -347,6 +347,10 @@ connections. A manual toggle during a print takes precedence until the next
 `PrintStarted`; before switching off it also reads the printer's real state, so
 a light switched at the printer's own display is left alone. See [Configuration](Configuration.md).
 
+The Bambu connector reports a resumed print as `PrintStarted` again. `on_event()`
+drops that start unless the printer was idle in between (`PrinterStateChanged`), so
+the baselines, the print date and a manual light toggle survive a pause.
+
 It also records **real print dates**. On `PrintStarted` it snapshots the SD
 card's videos (name → size); on `PrintDone` it waits for the printer to finish
 rendering, finds the video that is new or grew since the snapshot, and stores

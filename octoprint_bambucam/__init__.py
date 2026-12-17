@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Optional
 import flask
 import octoprint.plugin
 from octoprint.access.permissions import Permissions
+from octoprint.events import Events
 from octoprint.schema.webcam import RatioEnum, Webcam, WebcamCompatibility
 from octoprint.util.version import (
     get_octoprint_version_string,
@@ -44,6 +45,17 @@ from .render_paths import (
     WORK_DIRNAME,
 )
 from .timelapse_ops import TimelapseOpsMixin
+
+# OctoPrint's printer states of a print, from its start to its end.
+_PRINTING_STATES = (
+    "STARTING",
+    "PRINTING",
+    "PAUSING",
+    "PAUSED",
+    "RESUMING",
+    "FINISHING",
+    "CANCELLING",
+)
 
 if TYPE_CHECKING:
     from octoprint.plugin import PluginSettings
@@ -124,6 +136,8 @@ class BambucamPlugin(
         self._led_lock = threading.Lock()
         self._led_monitor: Optional[BambuMqttMonitor] = None
         self._led_state: Optional[bool] = None
+        self._print_running = False
+        self._printer_was_idle = False
         self._init_autosync()
         self._init_ipcam_sync()
         self._init_raw_files()
@@ -197,7 +211,24 @@ class BambucamPlugin(
 
         Called explicitly rather than through ``super()`` because the mixins
         each own the hook name; adding a consumer means adding a call here.
+
+        The Bambu connector reports a resumed print as started again, and every
+        event twice while a lost connection lingers. Unless the printer was idle
+        in between, such a start is dropped: it would move the baselines past the
+        footage recorded before the pause and forget that the light was switched
+        by hand.
         """
+        if event == Events.PRINTER_STATE_CHANGED:
+            if (payload or {}).get("state_id") not in _PRINTING_STATES:
+                self._printer_was_idle = True
+        elif event == Events.PRINT_STARTED:
+            if self._print_running and not self._printer_was_idle:
+                self._logger.debug("print goes on, keeping the baselines")
+                return
+            self._print_running = True
+            self._printer_was_idle = False
+        elif event in (Events.PRINT_DONE, Events.PRINT_FAILED, Events.PRINT_CANCELLED):
+            self._print_running = False
         AutoSyncMixin.on_event(self, event, payload)
         self.on_ipcam_event(event, payload)
         self.on_auto_led_event(event, payload)
