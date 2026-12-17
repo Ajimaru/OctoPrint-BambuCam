@@ -6,8 +6,10 @@
 import logging
 import threading
 
+import pytest
 from octoprint.events import Events
 
+from octoprint_bambucam import autosync
 from octoprint_bambucam.autosync import AutoSyncMixin
 
 
@@ -307,6 +309,74 @@ def test_print_started_cancels_pending():
     host.on_event(Events.PRINT_STARTED, {})
     assert cancel.is_set()
     assert host._autosync_cancel is None
+
+
+class _FakeTimer:
+    """Stands in for ``threading.Timer``: fires only when told to."""
+
+    created: list = []
+
+    def __init__(self, delay, function):
+        self.delay = delay
+        self.function = function
+        self.started = False
+        self.cancelled = False
+        _FakeTimer.created.append(self)
+
+    def start(self):
+        self.started = True
+
+    def cancel(self):
+        self.cancelled = True
+
+
+@pytest.fixture
+def timers(monkeypatch):
+    """Collect the timers the mixin creates."""
+    _FakeTimer.created = []
+    monkeypatch.setattr("octoprint_bambucam.autosync.threading.Timer", _FakeTimer)
+    return _FakeTimer.created
+
+
+@pytest.mark.parametrize("ipcam", [True, False])
+def test_baselines_are_listed_later_and_one_after_the_other(timers, ipcam):
+    """Nothing touches the printer's FTPS server right at the print start."""
+    host = _Host(_settings(auto_download_ipcam=ipcam))
+    listed = []
+    host._snapshot_print_baseline = lambda: listed.append("videos")
+    host._snapshot_ipcam_baseline = lambda: listed.append("ipcam")
+    host._print_baseline = {"old.avi": 1}
+
+    host.on_event(Events.PRINT_STARTED, {})
+    assert host._print_baseline is None
+    assert not listed
+    [timer] = timers
+    assert timer.started
+    assert timer.delay == autosync._BASELINE_DELAY_SECONDS
+
+    timer.function()
+    assert listed == (["videos", "ipcam"] if ipcam else ["videos"])
+
+
+def test_listed_baselines_are_logged(timers, caplog):
+    """The log says what later downloads are compared with."""
+    host = _Host(_settings(auto_download_ipcam=True), sd_names=["a.avi", "b.avi"])
+    host._snapshot_ipcam_baseline = lambda: None
+    host.on_event(Events.PRINT_STARTED, {})
+    with caplog.at_level(logging.INFO):
+        timers[0].function()
+    assert "print baselines: 2 SD-card videos, no /ipcam chunks" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "event", [Events.PRINT_STARTED, Events.PRINT_FAILED, Events.PRINT_CANCELLED]
+)
+def test_pending_baselines_end_with_their_print(timers, event):
+    """A print that ends or is replaced early lists nothing."""
+    host = _Host(_settings())
+    host.on_event(Events.PRINT_STARTED, {})
+    host.on_event(event, {})
+    assert timers[0].cancelled
 
 
 def test_wait_until_idle_returns_false_on_cancel():

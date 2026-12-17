@@ -28,7 +28,7 @@ its own **Raw Files Render** settings section.
 ## Data flow
 
 ```text
-PrintStarted → /ipcam snapshot (baseline)
+PrintStarted → a minute later: /ipcam snapshot (baseline)
 PrintDone    → record the print's real date/job on a side thread
                (SD poll → print_dates/print_jobs), plus
              → post-print pipeline (one serial worker, autosync.py):
@@ -89,7 +89,7 @@ card.
 ### Snapshot diff and the no-baseline safety cap
 
 The chunk set for a print is the **diff** of two `/ipcam` snapshots: the
-baseline taken at `PrintStarted` and the listing at `PrintDone` (a chunk that is
+baseline taken shortly after `PrintStarted` and the listing at `PrintDone` (a chunk that is
 new, or whose size grew, belongs to this print). This is the same snapshot-diff
 mechanism `autosync.py` uses for `print_dates`.
 

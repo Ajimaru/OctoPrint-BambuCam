@@ -171,6 +171,9 @@ def plugin():
     p._led_busy = False
     p._led_monitor = None
     p._led_state = None
+    p._print_running = False
+    p._print_printed = False
+    p._printer_was_idle = False
     p._init_autosync()
     p._init_ipcam_sync()
     p._init_raw_files()

@@ -881,15 +881,83 @@ class TestOnEventFanOut:
         )
         monkeypatch.setattr(
             type(plugin),
-            "on_ipcam_event",
-            lambda _self, e, p: calls.append(("ipcam", e)),
-        )
-        monkeypatch.setattr(
-            type(plugin),
             "on_auto_led_event",
             lambda _self, e, p: calls.append(("auto_led", e)),
         )
 
         plugin.on_event("PrintStarted", {})
 
-        assert [name for name, _ in calls] == ["autosync", "ipcam", "auto_led"]
+        assert [name for name, _ in calls] == ["autosync", "auto_led"]
+
+    @staticmethod
+    def _record_starts(plugin, monkeypatch):
+        starts = []
+        monkeypatch.setattr(type(plugin), "on_auto_led_event", lambda *args: None)
+        monkeypatch.setattr(
+            "octoprint_bambucam.AutoSyncMixin.on_event",
+            lambda _self, e, p: starts.append(p["path"]) if e == "PrintStarted" else None,
+        )
+        return starts
+
+    def test_the_end_of_the_print_before_starts_no_pipeline(self, plugin, monkeypatch):
+        """The connector may report it while it asks for the print options."""
+        from octoprint_bambucam import AutoSyncMixin
+
+        synced, led = [], []
+        monkeypatch.setattr(
+            AutoSyncMixin, "on_event", lambda _self, e, p: synced.append(e)
+        )
+        monkeypatch.setattr(
+            type(plugin), "on_auto_led_event", lambda _self, e, p: led.append(e)
+        )
+
+        plugin.on_event("PrintStarted", {})
+        plugin.on_event("PrinterStateChanged", {"state_id": "STARTING"})
+        plugin.on_event("PrintDone", {})
+        assert "PrintDone" not in synced
+        # The light still goes off when the options are closed without a print.
+        assert "PrintDone" in led
+
+        plugin.on_event("PrinterStateChanged", {"state_id": "OPERATIONAL"})
+        plugin.on_event("PrintStarted", {})
+        plugin.on_event("PrinterStateChanged", {"state_id": "PRINTING"})
+        plugin.on_event("PrintDone", {})
+        assert synced.count("PrintDone") == 1
+
+    def test_a_resumed_print_is_no_new_start(self, plugin, monkeypatch):
+        """The connector reports a resume as another ``PrintStarted``."""
+        starts = self._record_starts(plugin, monkeypatch)
+
+        plugin.on_event("PrintStarted", {"path": "first"})
+        plugin.on_event("PrinterStateChanged", {"state_id": "PRINTING"})
+        plugin.on_event("PrinterStateChanged", {"state_id": "PAUSED"})
+        # Twice, as seen while a lost connection lingered beside the new one.
+        for _ in range(2):
+            plugin.on_event("PrintStarted", {"path": "resumed"})
+            plugin.on_event("PrinterStateChanged", {"state_id": "STARTING"})
+        plugin.on_event("PrintDone", {})
+        plugin.on_event("PrintStarted", {"path": "second"})
+
+        assert starts == ["first", "second"]
+
+    def test_starts_without_a_pause_in_between_all_count(self, plugin, monkeypatch):
+        """The dialog for the print options, and a print cancelled while paused."""
+        starts = self._record_starts(plugin, monkeypatch)
+
+        plugin.on_event("PrintStarted", {"path": "dialog"})
+        plugin.on_event("PrinterStateChanged", {"state_id": "OPERATIONAL"})
+        plugin.on_event("PrintStarted", {"path": "first"})
+        plugin.on_event("PrinterStateChanged", {"state_id": "PAUSED"})
+        plugin.on_event("PrinterStateChanged", {"state_id": "OPERATIONAL"})
+        plugin.on_event("PrintStarted", {"path": "second"})
+
+        assert starts == ["dialog", "first", "second"]
+
+    def test_a_start_seen_first_during_a_pause_counts(self, plugin, monkeypatch):
+        """OctoPrint restarted during the pause: there is no baseline yet."""
+        starts = self._record_starts(plugin, monkeypatch)
+
+        plugin.on_event("PrinterStateChanged", {"state_id": "PAUSED"})
+        plugin.on_event("PrintStarted", {"path": "resumed"})
+
+        assert starts == ["resumed"]
