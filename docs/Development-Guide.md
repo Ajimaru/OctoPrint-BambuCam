@@ -351,7 +351,15 @@ The Bambu connector reports a resumed print as `PrintStarted` again. `on_event()
 drops that start unless the printer was idle in between (`PrinterStateChanged`), so
 the baselines, the print date and a manual light toggle survive a pause.
 
-It also records **real print dates**. On `PrintStarted` it snapshots the SD
+Nothing here opens an FTPS session right at `PrintStarted`: the connector reads
+files at that moment itself, on the thread that keeps its MQTT connection alive,
+other plugins fetch the print file, and the printer serves hardly more than one
+session at a time. Both baselines (SD-card videos, then `/ipcam`) are listed one
+after the other, `_BASELINE_DELAY_SECONDS` later. The connector may also report the
+end of the print before while it asks for the print options; a `PrintDone` before
+the printer was ever `PRINTING` starts no pipeline.
+
+It also records **real print dates**. Shortly after `PrintStarted` it snapshots the SD
 card's videos (name → size); on `PrintDone` it waits for the printer to finish
 rendering, finds the video that is new or grew since the snapshot, and stores
 its real print-end time in the `print_dates` setting. This is the only reliable

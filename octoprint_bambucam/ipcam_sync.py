@@ -1,7 +1,7 @@
 """Auto-download a print's ``/ipcam`` chunks when it finishes (plan §3.2).
 
-When ``auto_download_ipcam`` is on, ``PrintStarted`` snapshots ``/ipcam`` as a
-baseline and ``PrintDone`` (after the ring-buffer delay) diffs it to find this
+When ``auto_download_ipcam`` is on, ``AutoSyncMixin`` has ``/ipcam`` listed as a
+baseline shortly after ``PrintStarted`` and ``PrintDone`` (after the ring-buffer delay) diffs it to find this
 print's new/grown chunks, then downloads them raw into
 ``raw/chunks/<print-id>/`` with an ``order.json`` (concat order + per-chunk
 ``included`` default). No concat/render happens here — the user triggers that in
@@ -24,7 +24,6 @@ import threading
 from typing import TYPE_CHECKING, Callable, Optional
 
 import flask
-from octoprint.events import Events
 
 from . import render_paths
 from .ftp import FtpError
@@ -98,24 +97,6 @@ class IpcamSyncMixin:
         # Serializes overlapping manual harvests so they queue back-to-back
         # instead of cancelling each other (see ``harvest_now``).
         self._ipcam_harvest_lock = threading.Lock()
-
-    def on_ipcam_event(self, event, _payload) -> None:
-        """Snapshot the ``/ipcam`` baseline when a print starts.
-
-        Called from the plugin's ``on_event``. Only ``PRINT_STARTED`` is
-        handled here: it records the ring-buffer baseline so ``PRINT_DONE`` can
-        diff against it. The harvest itself no longer runs as its own delayed
-        thread — it is **stage 3** of the serial post-print pipeline in
-        ``AutoSyncMixin`` (``_run_ipcam_harvest``), so it can never run
-        concurrently with the SD-card copy (a second FTPS session yields
-        ``425``). A duplicate ``PRINT_STARTED`` (observed on the A1 mini) just
-        re-snapshots the baseline, which is harmless since ``/ipcam`` barely
-        changes in that window.
-        """
-        if not self._settings.get_boolean(["auto_download_ipcam"]):
-            return
-        if event == Events.PRINT_STARTED:
-            threading.Thread(target=self._snapshot_ipcam_baseline, daemon=True).start()
 
     def _run_ipcam_harvest(self, payload, cancel) -> None:
         """Stage 3 of the post-print pipeline: diff ``/ipcam`` and download.

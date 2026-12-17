@@ -12,7 +12,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from octoprint.events import Events
 
 from octoprint_bambucam.ftp import FtpError
 from octoprint_bambucam.ipcam_sync import IpcamSyncMixin, _gcode_name
@@ -300,7 +299,7 @@ class TestDownloadGroup:
 
 
 class TestEventsAndId:
-    """on_ipcam_event and print-id uniqueness."""
+    """Manual harvests and print-id uniqueness."""
 
     def test_unique_print_id_collision(self, tmp_path):
         """A same-minute collision gets a -N suffix."""
@@ -312,34 +311,6 @@ class TestEventsAndId:
         os.makedirs(base_group)
         pid = host._unique_print_id("2026-06-23 14:32", "gearbox.gcode")
         assert pid == base + "-1"
-
-    def test_print_started_baselines(self, tmp_path):
-        """PrintStarted snapshots a baseline (no harvest scheduled here)."""
-        ftp = FakeIpcamFtp(_listing(("a.avi", 10, 5)))
-        host = Host(tmp_path, ftp)
-        host.on_ipcam_event(Events.PRINT_STARTED, {})
-        # baseline snapshot runs in a thread; just assert no crash + cancel slot
-        assert host._ipcam_cancel is None or isinstance(
-            host._ipcam_cancel, threading.Event
-        )
-
-    def test_print_done_does_not_harvest_here(self, tmp_path):
-        """PRINT_DONE no longer triggers a harvest in on_ipcam_event.
-
-        The harvest is now stage 3 of the post-print pipeline; this handler
-        only baselines on PRINT_STARTED.
-        """
-        ftp = FakeIpcamFtp(_listing(("a.avi", 10, 5)))
-        host = Host(tmp_path, ftp)
-        host.on_ipcam_event(Events.PRINT_DONE, {})  # must not raise / download
-        assert not ftp.downloaded
-
-    def test_disabled_setting_noop(self, tmp_path):
-        """With auto_download off, events do nothing."""
-        ftp = FakeIpcamFtp([])
-        host = Host(tmp_path, ftp)
-        host._settings.get_boolean = MagicMock(return_value=False)
-        host.on_ipcam_event(Events.PRINT_STARTED, {})  # must not raise
 
     def test_harvest_now_returns_ok(self, tmp_path):
         """harvest_now returns ok and its worker releases the UI busy flag.

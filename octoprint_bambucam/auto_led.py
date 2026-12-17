@@ -18,7 +18,7 @@ state is often unknown (``_led_state`` stays ``None`` until the monitor reports,
 and the connector read needs BambuConnector active), so a "restore" would
 silently degrade to "off" much of the time — worse than a predictable rule.
 
-A duplicate ``PrintStarted`` (observed on the A1 mini, see ``ipcam_sync``) just
+A duplicate ``PrintStarted`` (observed on the A1 mini) just
 re-arms the same on-timer, and setting the light to the state it already has is
 a no-op on the printer, so the whole path is idempotent.
 

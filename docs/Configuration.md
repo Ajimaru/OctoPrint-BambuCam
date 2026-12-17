@@ -153,7 +153,7 @@ marked **↻** trigger a daemon restart when changed (they are members of
 > 1. **A copied file** → its real local copy time (the copy's mtime is stamped
 >    at copy time).
 > 2. **An uncopied file we recorded** → the real print-end time. On
->    `PrintStarted` the plugin snapshots the SD card; on `PrintDone` it waits
+>    `PrintStarted` (a minute later) the plugin snapshots the SD card; on `PrintDone` it waits
 >    for the printer to finish rendering (the A1 mini often renders *during*
 >    the print, stalling at ~98 %), finds the new/grown video, and stores
 >    `name → time` in `print_dates`. This works even with auto-sync off and

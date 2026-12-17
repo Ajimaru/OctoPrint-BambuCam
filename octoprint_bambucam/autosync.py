@@ -40,6 +40,13 @@ _PIPELINE_PUSH_INTERVAL = 1.0
 _PRINT_DATE_MAX_WAIT_SECONDS = 1800  # 30 min
 _PRINT_DATE_POLL_SECONDS = 15
 
+# Seconds after the print start before the baselines are listed. OctoPrint's
+# Bambu connector reads files at the start itself, on the thread that keeps its
+# MQTT connection alive, and other plugins fetch the print file; the printer
+# serves hardly more than one FTPS session at a time. A video or chunk that
+# already grows by then still differs from its final size.
+_BASELINE_DELAY_SECONDS = 60
+
 
 class AutoSyncMixin:
     """Trigger an automatic timelapse pull when a print finishes."""
@@ -65,6 +72,9 @@ class AutoSyncMixin:
     # pipeline below; declared callable-typed so the type checker sees the
     # sibling-mixin method without shadowing it (same pattern as elsewhere).
     _run_ipcam_harvest: "Callable[[Optional[dict], threading.Event], None]"
+    # ``/ipcam`` baseline (IpcamSyncMixin), listed right after the SD-card one.
+    _snapshot_ipcam_baseline: "Callable[[], None]"
+    _ipcam_baseline: Optional[dict]
 
     def _init_autosync(self) -> None:
         """Initialize auto-sync state. Call from the plugin ``__init__``."""
@@ -75,6 +85,8 @@ class AutoSyncMixin:
         # SD-card videos (name -> size) snapshotted at PrintStarted, used to
         # detect this print's new/grown video at PrintDone.
         self._print_baseline: Optional[dict] = None
+        # Pending listing of the baselines, see ``_schedule_baselines``.
+        self._baseline_timer: Optional[threading.Timer] = None
         # Post-print pipeline state mirrored to the Raw Files tab (busy flag,
         # harvest chunk counter, live download speed). Guarded by its own lock
         # because progress callbacks arrive from FTP worker threads.
@@ -105,10 +117,13 @@ class AutoSyncMixin:
                 self._octoprint_rendering = False
         elif event == Events.PRINT_STARTED:
             self._cancel_pending_autosync()
-            threading.Thread(target=self._snapshot_print_baseline, daemon=True).start()
+            self._schedule_baselines()
         elif event == Events.PRINT_DONE:
+            self._cancel_baselines()
             self._record_print_date(payload)
             self._on_print_done(payload)
+        elif event in (Events.PRINT_FAILED, Events.PRINT_CANCELLED):
+            self._cancel_baselines()
 
     def note_own_movie(self, movie_path: str) -> None:
         """Record a movie path we are about to fire ``MovieDone`` for, so the
@@ -251,13 +266,40 @@ class AutoSyncMixin:
     # video name to that time. Persisted in settings so uncopied videos can
     # show a real date in the tab even across restarts and with auto-sync off.
     # ------------------------------------------------------------------
+    def _schedule_baselines(self) -> None:
+        """List the baselines of the print that just started, a while later."""
+        self._cancel_baselines()
+        self._print_baseline = None
+        self._ipcam_baseline = None
+        timer = threading.Timer(_BASELINE_DELAY_SECONDS, self._snapshot_baselines)
+        timer.daemon = True
+        self._baseline_timer = timer
+        timer.start()
+
+    def _cancel_baselines(self) -> None:
+        timer, self._baseline_timer = self._baseline_timer, None
+        if timer is not None:
+            timer.cancel()
+
+    def _snapshot_baselines(self) -> None:
+        """List both folders one after the other, never side by side."""
+        self._snapshot_print_baseline()
+        if self._settings.get_boolean(["auto_download_ipcam"]):
+            self._snapshot_ipcam_baseline()
+        # A failed listing has logged its reason already.
+        self._logger.info(
+            "print baselines: %s SD-card videos, %s /ipcam chunks",
+            "no" if self._print_baseline is None else len(self._print_baseline),
+            "no" if self._ipcam_baseline is None else len(self._ipcam_baseline),
+        )
+
     def _snapshot_print_baseline(self) -> None:
         """Record the SD-card videos present when a print starts.
 
         The A1 mini often finishes rendering the timelapse *during* the print
         (verified live), so a video can already be on the card by the time
-        ``PrintDone`` fires. We therefore baseline at ``PrintStarted`` and look
-        for what is new/grown by ``PrintDone`` — not the other way round.
+        ``PrintDone`` fires. We therefore baseline shortly after ``PrintStarted``
+        and look for what is new/grown by ``PrintDone`` — not the other way round.
         """
         try:
             self._print_baseline = self._snapshot_videos()
