@@ -16,7 +16,7 @@ import logging
 import os
 import threading
 import time
-from typing import Optional
+from typing import Optional, TypeVar
 
 JOB_QUEUED = "queued"
 JOB_CONCAT = "concat"
@@ -143,6 +143,9 @@ class JobRegistry:
             _silent_remove(tmp)
 
 
+_LockfileT = TypeVar("_LockfileT", bound="Lockfile")
+
+
 class Lockfile:
     """Advisory cross-process lock via ``O_CREAT|O_EXCL`` (plan §3.5/§8).
 
@@ -156,7 +159,7 @@ class Lockfile:
         self._stale_after = stale_after
         self._held = False
 
-    def __enter__(self) -> "Lockfile":
+    def __enter__(self: _LockfileT) -> _LockfileT:
         self.acquire()
         return self
 

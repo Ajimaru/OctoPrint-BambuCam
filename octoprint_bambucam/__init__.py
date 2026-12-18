@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, ClassVar, Optional
 
 import flask
 import octoprint.plugin
@@ -573,7 +573,7 @@ class BambucamPlugin(
         return resp
 
     # See _dispatch_raw_pipeline_command for the permission split.
-    _RAW_READ_COMMANDS = {
+    _RAW_READ_COMMANDS: ClassVar[dict[str, str]] = {
         "list_raw_footage": "handle_list_raw_footage",
         "scan_raw": "handle_scan_raw",
         "render_status": "handle_render_status",
@@ -581,7 +581,7 @@ class BambucamPlugin(
         "render_ffmpeg_status": "handle_render_ffmpeg_status",
         "pipeline_status": "handle_pipeline_status",
     }
-    _RAW_ADMIN_COMMANDS = {
+    _RAW_ADMIN_COMMANDS: ClassVar[dict[str, str]] = {
         "harvest_ipcam": "handle_harvest_ipcam",
         "cancel_harvest": "handle_cancel_harvest",
         "start_render": "handle_start_render",
@@ -606,7 +606,7 @@ class BambucamPlugin(
     )
 
     # ADMIN-only commands taking the raw ``data`` payload.
-    _TIMELAPSE_OPS = {
+    _TIMELAPSE_OPS: ClassVar[dict[str, str]] = {
         "copy_timelapses": "copy",
         "move_timelapses": "move",
         "delete_timelapses": "delete",
