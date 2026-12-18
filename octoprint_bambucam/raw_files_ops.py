@@ -262,7 +262,7 @@ class RawFilesOpsMixin:
         try:
             self._retention_cleanup()
         # a timer tick must never crash
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("retention sweep failed")
 
     def _retention_cleanup(self) -> None:
@@ -478,7 +478,7 @@ class RawFilesOpsMixin:
                     result.get("reason"),
                 )
         # harvest must survive this hook
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("auto-render failed for %s", print_id)
 
     def handle_cancel_render(self, data) -> flask.Response:

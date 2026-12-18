@@ -180,7 +180,7 @@ class BambucamPlugin(
         # daemon start, so failures are logged, not raised.
         try:
             self.start_render_pipeline()
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("render pipeline startup failed")
         if not self._settings.get_boolean(["enabled"]):
             self._logger.info("BambuCam is disabled, not starting webcamd")
@@ -524,7 +524,7 @@ class BambucamPlugin(
                         self._write_thumb_cache(cache_path, data)
                 except FtpError as exc:
                     self._logger.debug("thumbnail unavailable: %s", exc.reason)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     self._logger.exception("thumbnail fetch failed")
 
         t = threading.Thread(target=probe, daemon=True)
@@ -848,7 +848,7 @@ class BambucamPlugin(
         except MqttError as exc:
             return exc.reason
         # never leak internals to the client
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("LED command failed")
             return "error"
 
@@ -933,7 +933,7 @@ class BambucamPlugin(
                 self._identifier, {"type": "led_state", "on": on}
             )
         # never let a push kill the MQTT loop
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("could not push LED state")
 
     def _handle_list_timelapses(self) -> flask.Response:
@@ -980,7 +980,7 @@ class BambucamPlugin(
             except FtpError as exc:
                 result["ok"] = False
                 result["reason"] = exc.reason
-            except Exception:  # noqa: BLE001 - never leak internals to client
+            except Exception:  # never leak internals to client
                 self._logger.exception("timelapse list failed")
                 result["ok"] = False
                 result["reason"] = "error"

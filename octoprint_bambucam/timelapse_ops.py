@@ -373,7 +373,7 @@ class TimelapseOpsMixin:
                     self._emit_convert(name, "skipped", batch, reason="bad_name")
                     continue
                 self._convert_one(transcoder, name, avi_path, batch, summary)
-        except Exception:  # noqa: BLE001
+        except Exception:
             self._logger.exception("convert batch failed")
         finally:
             with self._ftp_lock:

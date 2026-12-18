@@ -124,7 +124,7 @@ class AutoLedMixin:
             self._cancel_auto_led()
             self._logger.debug("auto-LED: manual toggle during a print takes precedence")
         # a UI click must never fail because the automation bookkeeping did
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("could not record manual LED toggle")
 
     def _schedule_auto_led(self, on: bool, delay_key) -> None:
@@ -250,5 +250,5 @@ class AutoLedMixin:
                 self._identifier, {"type": "led_state", "on": on}
             )
         # never let a push kill the worker
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("could not push auto-LED state")

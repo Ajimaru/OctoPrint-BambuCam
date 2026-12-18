@@ -15,12 +15,13 @@ import os
 import socket
 import ssl
 import threading
-from typing import Callable, TypeVar
+from typing import TYPE_CHECKING, Callable
 
 #: Bound to the (possibly subclassed) service so ``__enter__`` returns the
 #: concrete type — ``with BambuIpcamFtp(...) as svc`` keeps ``svc`` typed as
 #: ``BambuIpcamFtp``, not the base, so its extra methods stay visible.
-_FtpT = TypeVar("_FtpT", bound="BambuTimelapseFtp")
+if TYPE_CHECKING:
+    from typing_extensions import Self
 
 VIDEO_EXTENSIONS = (".mp4", ".avi")
 TIMELAPSE_DIR = "/timelapse"
@@ -46,7 +47,7 @@ class FtpError(Exception):
         self.reason = reason
 
 
-class ImplicitFTP_TLS(ftplib.FTP_TLS):  # noqa: N801  # pylint: disable=invalid-name  # mirror stdlib casing
+class ImplicitFTP_TLS(ftplib.FTP_TLS):  # pylint: disable=invalid-name  # mirror stdlib casing
     """``FTP_TLS`` variant for Bambu printers.
 
     Adds implicit TLS on the control socket and control->data TLS session
@@ -133,7 +134,7 @@ class BambuTimelapseFtp:
         self._ftp: ImplicitFTP_TLS | None = None
         self._lock = threading.Lock()
 
-    def __enter__(self: _FtpT) -> _FtpT:
+    def __enter__(self) -> Self:
         self.open()
         return self
 
