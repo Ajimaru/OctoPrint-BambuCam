@@ -47,8 +47,10 @@ The suite enforces **90 % coverage** (`--cov-fail-under=90`, see
 Install the plugin into the same environment as an OctoPrint instance and start
 OctoPrint. Configure the printer IP and access code under
 **Settings → Plugins → BambuCam**, then use **Test connection** before saving.
+The tests don't need OctoPrint, so the dev venv above does not contain it yet.
 
 ```bash
+pip install OctoPrint
 octoprint serve
 ```
 
