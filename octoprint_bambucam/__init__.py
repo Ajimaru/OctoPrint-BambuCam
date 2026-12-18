@@ -5,6 +5,8 @@ managing a ``webcamd`` daemon and exposing it through OctoPrint's webcam,
 settings, template and simple-API plugin mixins.
 """
 
+from __future__ import annotations
+
 import contextlib
 import datetime
 import logging
@@ -15,7 +17,7 @@ import urllib.parse
 import urllib.request
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
-from typing import TYPE_CHECKING, ClassVar, Optional
+from typing import TYPE_CHECKING, ClassVar
 
 import flask
 import octoprint.plugin
@@ -118,24 +120,24 @@ class BambucamPlugin(
     # These attributes are injected by OctoPrint's plugin core after
     # construction; declaring them here gives type checkers the real types
     # instead of the ``None`` placeholders set in the mixin constructors.
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
     _plugin_version: str
-    _printer: "PrinterInterface"
+    _printer: PrinterInterface
 
     def __init__(self):
         super().__init__()
-        self._manager: Optional[WebcamdManager] = None
+        self._manager: WebcamdManager | None = None
         self._webcam_name = "bambucam"
         self._ftp_lock = threading.Lock()
         self._ftp_busy = False
         self._thumb_lock = threading.Lock()
         self._led_busy = False
         self._led_lock = threading.Lock()
-        self._led_monitor: Optional[BambuMqttMonitor] = None
-        self._led_state: Optional[bool] = None
+        self._led_monitor: BambuMqttMonitor | None = None
+        self._led_state: bool | None = None
         self._print_running = False
         self._print_printed = False
         self._printer_was_idle = False
@@ -535,7 +537,7 @@ class BambucamPlugin(
     def _thumb_cache_dir(self) -> str:
         return os.path.join(self.get_plugin_data_folder(), "thumb_cache")
 
-    def _thumb_cache_path(self, name) -> Optional[str]:
+    def _thumb_cache_path(self, name) -> str | None:
         """Safe, contained cache path for ``name``'s thumbnail, or None."""
         safe = sanitize_filename(os.path.basename(name))
         if not safe:
@@ -612,13 +614,13 @@ class BambucamPlugin(
         "delete_timelapses": "delete",
     }
 
-    def on_api_command(self, command, data) -> Optional[flask.Response]:
+    def on_api_command(self, command, data) -> flask.Response | None:
         response = self._dispatch_non_admin_command(command, data)
         if response is not None:
             return response
         return self._dispatch_admin_command(command, data)
 
-    def _dispatch_non_admin_command(self, command, data) -> Optional[flask.Response]:
+    def _dispatch_non_admin_command(self, command, data) -> flask.Response | None:
         """Commands with their own (non-ADMIN) permission check.
 
         Returns ``None`` for any command it doesn't own, so the caller falls
@@ -647,7 +649,7 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_raw_pipeline_command(self, command, data) -> Optional[flask.Response]:
+    def _dispatch_raw_pipeline_command(self, command, data) -> flask.Response | None:
         """Raw Files pipeline commands, split by required permission.
 
         Reads need SETTINGS (like the timelapse listing); anything that
@@ -666,7 +668,7 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_admin_command(self, command, data) -> Optional[flask.Response]:
+    def _dispatch_admin_command(self, command, data) -> flask.Response | None:
         """Remaining commands, all requiring ADMIN permission."""
         if not Permissions.ADMIN.can():
             flask.abort(403)
@@ -773,7 +775,7 @@ class BambucamPlugin(
         resume failure must never break the harvest itself.
         """
         manager = self._manager
-        paused_manager: Optional[WebcamdManager] = None
+        paused_manager: WebcamdManager | None = None
         if manager is not None and self._settings.get_boolean(["enabled"]):
             try:
                 manager.stop()
@@ -810,7 +812,7 @@ class BambucamPlugin(
         serial = self._effective_serial()
         return BambuMqttClient(self._logger, hostname, access_code, serial)
 
-    def _current_led_state(self) -> Optional[bool]:
+    def _current_led_state(self) -> bool | None:
         """The printer's real light state, or ``None`` when unknown.
 
         Prefers BambuConnector's live read (``bpm.BambuPrinter.light_state``),
@@ -821,7 +823,7 @@ class BambucamPlugin(
         state = connector_led.current_state(self._printer, self._logger)
         return state if state is not None else self._led_state
 
-    def _apply_led(self, on: bool) -> Optional[str]:
+    def _apply_led(self, on: bool) -> str | None:
         """Set the printer light, trying every transport in order.
 
         Returns ``None`` on success or a failure ``reason`` string. Runs

@@ -5,11 +5,13 @@ copy/move we re-encode to H.264 ``.mp4`` and drop the ``.avi`` (the SD-card
 original is untouched). Reuses OctoPrint's own webcam ffmpeg config.
 """
 
+from __future__ import annotations
+
 import os
 import re
 import subprocess  # nosec B404 - fixed argv list, no shell; path from OctoPrint
 import time
-from typing import Callable, Optional
+from typing import Callable
 
 TRANSCODE_TIMEOUT = 1800  # 30 min — large timelapses re-encode slowly on a Pi
 
@@ -42,11 +44,11 @@ class TimelapseTranscoder:
         self,
         logger,
         *,
-        ffmpeg_path: Optional[str],
+        ffmpeg_path: str | None,
         videocodec: str = "libx264",
         bitrate: str = "10000k",
         threads: int = 1,
-        thumbnail_commandline: Optional[str] = None,
+        thumbnail_commandline: str | None = None,
         runner=None,
     ):
         self._logger = logger
@@ -84,7 +86,7 @@ class TimelapseTranscoder:
         avi_path: str,
         mp4_path: str,
         *,
-        progress_cb: Optional[Callable[[int], None]] = None,
+        progress_cb: Callable[[int], None] | None = None,
     ) -> None:
         """Re-encode ``avi_path`` → ``mp4_path`` (H.264), atomically.
 

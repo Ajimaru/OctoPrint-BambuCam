@@ -7,7 +7,7 @@ resolution. ``speed`` is a playback multiplier (``N×``) realized as
 even, aspect preserved).
 """
 
-from typing import Optional
+from __future__ import annotations
 
 PRESETS = {
     "fast_720p": {
@@ -43,7 +43,7 @@ PRESETS = {
 DEFAULT_PRESET = "fast_720p"
 
 
-def get_preset(name: Optional[str]) -> dict:
+def get_preset(name: str | None) -> dict:
     """Return the preset dict for ``name``, falling back to the default."""
     return PRESETS.get(name or "", PRESETS[DEFAULT_PRESET])
 

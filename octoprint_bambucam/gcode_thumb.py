@@ -7,9 +7,11 @@ resolves that path safely (no traversal outside the connector thumbs dir) and
 converts it to the ``.thumb.jpg`` OctoPrint's Timelapse list expects.
 """
 
+from __future__ import annotations
+
 import os
 import re
-from typing import Callable, Optional
+from typing import Callable
 
 from .transcode import TranscodeError
 
@@ -44,7 +46,7 @@ def _connector_thumbs_dir(plugin_data_folder: str) -> str:
     return os.path.join(data_root, _CONNECTOR_DIRNAME, _THUMBS_DIRNAME)
 
 
-def gcode_thumb_source(plugin_data_folder: str, gcode_name: str) -> Optional[str]:
+def gcode_thumb_source(plugin_data_folder: str, gcode_name: str) -> str | None:
     """Path to a print job's gcode preview PNG by exact file name, or ``None``.
 
     ``gcode_name`` is the job's file name (e.g.
@@ -63,7 +65,7 @@ def gcode_thumb_source(plugin_data_folder: str, gcode_name: str) -> Optional[str
     return _contained_plate(thumbs_dir, job)
 
 
-def gcode_thumb_source_by_stem(plugin_data_folder: str, stem: str) -> Optional[str]:
+def gcode_thumb_source_by_stem(plugin_data_folder: str, stem: str) -> str | None:
     """Path to a gcode preview PNG matched by a print-id **stem**, or ``None``.
 
     The Raw Files render only knows a group's print-id stem (a sanitized gcode
@@ -87,7 +89,7 @@ def gcode_thumb_source_by_stem(plugin_data_folder: str, stem: str) -> Optional[s
     return None
 
 
-def _contained_plate(thumbs_dir: str, job: str) -> Optional[str]:
+def _contained_plate(thumbs_dir: str, job: str) -> str | None:
     """``<thumbs_dir>/<job>/plate_1.png`` if it exists and stays contained."""
     candidate = os.path.join(thumbs_dir, job, _PLATE_FILENAME)
     base = os.path.realpath(thumbs_dir)

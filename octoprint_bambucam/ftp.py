@@ -8,12 +8,14 @@ session reuse (`bpo-25437`), without which every ``LIST``/``RETR`` aborts.
 """
 
 # nosec B402: used only over implicit TLS (FTPS) — the printer's only protocol
+from __future__ import annotations
+
 import ftplib  # nosec B402
 import os
 import socket
 import ssl
 import threading
-from typing import Callable, Optional, TypeVar
+from typing import Callable, TypeVar
 
 #: Bound to the (possibly subclassed) service so ``__enter__`` returns the
 #: concrete type — ``with BambuIpcamFtp(...) as svc`` keeps ``svc`` typed as
@@ -53,18 +55,18 @@ class ImplicitFTP_TLS(ftplib.FTP_TLS):  # noqa: N801  # pylint: disable=invalid-
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._sock: Optional[socket.socket] = None
+        self._sock: socket.socket | None = None
 
     @property
     def sock(
         self,
-    ) -> Optional[socket.socket]:  # pyright: ignore[reportIncompatibleVariableOverride]
+    ) -> socket.socket | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         """The control socket (typeshed types this as a plain attribute)."""
         return self._sock
 
     @sock.setter
     def sock(  # pyright: ignore[reportIncompatibleVariableOverride]
-        self, value: Optional[socket.socket]
+        self, value: socket.socket | None
     ) -> None:
         """Wrap the control socket in TLS immediately (implicit FTPS)."""
         if value is not None and not isinstance(value, ssl.SSLSocket):
@@ -128,7 +130,7 @@ class BambuTimelapseFtp:
         self._hostname = hostname
         self._access_code = access_code
         self._timeout = timeout
-        self._ftp: Optional[ImplicitFTP_TLS] = None
+        self._ftp: ImplicitFTP_TLS | None = None
         self._lock = threading.Lock()
 
     def __enter__(self: _FtpT) -> _FtpT:
@@ -257,7 +259,7 @@ class BambuTimelapseFtp:
             return False
         return name.lower().endswith(VIDEO_EXTENSIONS)
 
-    def remote_size(self, name: str) -> Optional[int]:
+    def remote_size(self, name: str) -> int | None:
         """Return ``ftp.size(name)`` for the disk-space pre-check / progress."""
         _reject_unsafe_name(name)
         with self._lock:
@@ -271,7 +273,7 @@ class BambuTimelapseFtp:
         name: str,
         dest_path: str,
         *,
-        progress_cb: Optional[Callable[[int, Optional[int]], None]] = None,
+        progress_cb: Callable[[int, int | None], None] | None = None,
     ) -> int:
         """Stream ``RETR <name>`` to ``dest_path`` atomically; return bytes.
 
@@ -341,7 +343,7 @@ class BambuTimelapseFtp:
             self._conn.delete(name)
         self._logger.debug("deleted remote %s", name)
 
-    def fetch_thumbnail(self, name: str) -> Optional[bytes]:
+    def fetch_thumbnail(self, name: str) -> bytes | None:
         """Return the JPEG preview bytes for video ``name``, or ``None``.
 
         The printer stores ``/timelapse/thumbnail/<videostem>.jpg``. Streams it

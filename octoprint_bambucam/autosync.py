@@ -10,13 +10,15 @@ machinery from ``TimelapseOpsMixin`` (``_run_batch``, ``_already_copied``,
 ``_print_active``, ``_make_ftp``) plus the plugin's settings/logger/messages.
 """
 
+from __future__ import annotations
+
 import contextlib
 import datetime
 import logging
 import os
 import threading
 import time
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Callable
 
 import flask
 from octoprint.events import Events
@@ -51,8 +53,8 @@ _BASELINE_DELAY_SECONDS = 60
 class AutoSyncMixin:
     """Trigger an automatic timelapse pull when a print finishes."""
 
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
 
@@ -71,22 +73,22 @@ class AutoSyncMixin:
     # ``_run_ipcam_harvest`` (IpcamSyncMixin) is stage 3 of the post-print
     # pipeline below; declared callable-typed so the type checker sees the
     # sibling-mixin method without shadowing it (same pattern as elsewhere).
-    _run_ipcam_harvest: "Callable[[Optional[dict], threading.Event], None]"
+    _run_ipcam_harvest: Callable[[dict | None, threading.Event], None]
     # ``/ipcam`` baseline (IpcamSyncMixin), listed right after the SD-card one.
-    _snapshot_ipcam_baseline: "Callable[[], None]"
-    _ipcam_baseline: Optional[dict]
+    _snapshot_ipcam_baseline: Callable[[], None]
+    _ipcam_baseline: dict | None
 
     def _init_autosync(self) -> None:
         """Initialize auto-sync state. Call from the plugin ``__init__``."""
         self._autosync_lock = threading.Lock()
         self._octoprint_rendering = False
-        self._autosync_cancel: Optional[threading.Event] = None
+        self._autosync_cancel: threading.Event | None = None
         self._own_movies: set = set()
         # SD-card videos (name -> size) snapshotted at PrintStarted, used to
         # detect this print's new/grown video at PrintDone.
-        self._print_baseline: Optional[dict] = None
+        self._print_baseline: dict | None = None
         # Pending listing of the baselines, see ``_schedule_baselines``.
-        self._baseline_timer: Optional[threading.Timer] = None
+        self._baseline_timer: threading.Timer | None = None
         # Post-print pipeline state mirrored to the Raw Files tab (busy flag,
         # harvest chunk counter, live download speed). Guarded by its own lock
         # because progress callbacks arrive from FTP worker threads.

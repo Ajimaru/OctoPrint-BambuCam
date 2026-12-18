@@ -11,12 +11,14 @@ The actual ffmpeg work (concat + render) is supplied as a ``run_job`` callable
 so this module stays free of subprocess details and unit-testable.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import shutil
 import threading
 import uuid
-from typing import Callable, Optional
+from typing import Callable
 
 from . import render_registry
 from .render_registry import (
@@ -50,7 +52,7 @@ class RenderQueue:
         run_job: Callable,
         gate_open: Callable[[], bool],
         notify: Callable,
-        on_group_rendered: Optional[Callable[[str], None]] = None,
+        on_group_rendered: Callable[[str], None] | None = None,
         max_queue_size: int = 10,
     ):
         self._logger = logger
@@ -63,9 +65,9 @@ class RenderQueue:
         self._max_queue_size = max_queue_size
         self._wake = threading.Event()
         self._stop = threading.Event()
-        self._worker: Optional[threading.Thread] = None
-        self._active_cancel: Optional[threading.Event] = None
-        self._active_jobid: Optional[str] = None
+        self._worker: threading.Thread | None = None
+        self._active_cancel: threading.Event | None = None
+        self._active_jobid: str | None = None
         self._lock = threading.Lock()
 
     def enqueue(self, print_id: str, preset: str, chunks: list) -> dict:
@@ -216,7 +218,7 @@ class RenderQueue:
                 continue
             self._run_one(job)
 
-    def _next_runnable(self) -> Optional[dict]:
+    def _next_runnable(self) -> dict | None:
         """Pick the oldest queued job, but only when the gate is open."""
         queued = [j for j in self._registry.all() if j.get("state") == JOB_QUEUED]
         if not queued:
