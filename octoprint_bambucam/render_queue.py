@@ -218,9 +218,7 @@ class RenderQueue:
 
     def _next_runnable(self) -> Optional[dict]:
         """Pick the oldest queued job, but only when the gate is open."""
-        queued = [
-            j for j in self._registry.all() if j.get("state") == JOB_QUEUED
-        ]
+        queued = [j for j in self._registry.all() if j.get("state") == JOB_QUEUED]
         if not queued:
             return None
         if not self._gate_open():
@@ -253,9 +251,7 @@ class RenderQueue:
                 self._active_jobid = None
 
     def _finish_done(self, jobid: str, output: str) -> None:
-        job = self._registry.update(
-            jobid, state=JOB_DONE, percent=100, output=output
-        )
+        job = self._registry.update(jobid, state=JOB_DONE, percent=100, output=output)
         self._notify(job, JOB_DONE, output=output)
         if self._on_group_rendered and job is not None:
             self._on_group_rendered(job["print_id"])

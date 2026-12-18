@@ -54,18 +54,14 @@ def test_not_installed_is_unavailable():
 
 def test_installed_but_no_data_is_unavailable():
     """Installed connector with empty settings is unavailable."""
-    info = bambu_connector.detect(
-        _pm_with_connector(), _FakeSettings(plugin_data={})
-    )
+    info = bambu_connector.detect(_pm_with_connector(), _FakeSettings(plugin_data={}))
     assert info.installed is True
     assert info.available is False
 
 
 def test_top_level_host_and_code_available():
     """Top-level host and access code mark the connector available."""
-    settings = _FakeSettings(
-        plugin_data={"host": "192.168.1.5", "access_code": "abc123"}
-    )
+    settings = _FakeSettings(plugin_data={"host": "192.168.1.5", "access_code": "abc123"})
     info = bambu_connector.detect(_pm_with_connector(), settings)
     assert info.available is True
     assert info.hostname == "192.168.1.5"
@@ -104,9 +100,7 @@ def test_host_without_code_is_unavailable():
 
 def test_disabled_plugin_is_unavailable():
     """A disabled connector plugin is treated as not installed."""
-    settings = _FakeSettings(
-        plugin_data={"host": "10.0.0.2", "access_code": "k"}
-    )
+    settings = _FakeSettings(plugin_data={"host": "10.0.0.2", "access_code": "k"})
     info = bambu_connector.detect(_pm_with_connector(enabled=False), settings)
     assert info.installed is False
     assert info.available is False
@@ -114,9 +108,7 @@ def test_disabled_plugin_is_unavailable():
 
 def test_settings_read_error_never_raises():
     """A failing settings read degrades to unavailable without raising."""
-    info = bambu_connector.detect(
-        _pm_with_connector(), _FakeSettings(raises=True)
-    )
+    info = bambu_connector.detect(_pm_with_connector(), _FakeSettings(raises=True))
     # installed but unreadable settings → degrade to unavailable, no exception
     assert info.installed is True
     assert info.available is False
@@ -144,9 +136,7 @@ def test_connection_profile_bambu_is_available():
     }
     info = bambu_connector.detect(
         _pm_with_connector(),
-        _FakeSettings(
-            plugin_data={"printer_timezone": "Europe/Berlin"}, profile=profile
-        ),
+        _FakeSettings(plugin_data={"printer_timezone": "Europe/Berlin"}, profile=profile),
     )
     assert info.available is True
     assert info.hostname == "192.168.1.123"
@@ -160,9 +150,7 @@ def test_connection_profile_non_bambu_is_ignored():
         "connector": "serial",
         "parameters": {"host": "/dev/ttyUSB0", "access_code": "x"},
     }
-    info = bambu_connector.detect(
-        _pm_with_connector(), _FakeSettings(profile=profile)
-    )
+    info = bambu_connector.detect(_pm_with_connector(), _FakeSettings(profile=profile))
     assert info.installed is True
     assert info.available is False
 

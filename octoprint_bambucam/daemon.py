@@ -217,9 +217,7 @@ class WebcamdManager:
         ctx.verify_mode = ssl.CERT_NONE
 
         try:
-            with socket.create_connection(
-                (hostname, 6000), timeout=timeout
-            ) as sock:
+            with socket.create_connection((hostname, 6000), timeout=timeout) as sock:
                 with ctx.wrap_socket(sock, server_hostname=hostname) as tls:
                     tls.settimeout(timeout)
                     tls.write(auth_data)
@@ -380,15 +378,11 @@ class WebcamdManager:
                     ok, error = self._spawn()
                     if not ok:
                         self._last_error = error
-                        self._logger.error(
-                            "webcamd reconnect failed: %s", error
-                        )
+                        self._logger.error("webcamd reconnect failed: %s", error)
                         return
                     return
 
-            self._logger.warning(
-                "webcamd exited unexpectedly with code %s", returncode
-            )
+            self._logger.warning("webcamd exited unexpectedly with code %s", returncode)
             self._notify("crashed", {"returncode": returncode})
 
             if not self._config.get("autorestart", True):

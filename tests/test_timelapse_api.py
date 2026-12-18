@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import flask
 import pytest
+from werkzeug.exceptions import Forbidden, NotFound
 
 from octoprint_bambucam import ftp as ftp_mod
 
@@ -114,7 +115,7 @@ class TestSetLed:
         with patch("octoprint_bambucam.Permissions") as perms:
             perms.CONTROL.can.return_value = False
             with app.test_request_context():
-                with pytest.raises(Exception):  # flask.abort(403)
+                with pytest.raises(Forbidden):  # flask.abort(403)
                     plugin.on_api_command("set_led", {"on": True})
 
     def test_led_rejects_concurrent_command(self, plugin, app):
@@ -156,12 +157,8 @@ class TestSetLed:
 
     def test_set_led_prefers_connector(self, plugin, app):
         sent = []
-        with patch(
-            "octoprint_bambucam.connector_led.set_chamber_light"
-        ) as cset:
-            cset.side_effect = lambda _printer, on, _lg=None: (
-                sent.append(on) or True
-            )
+        with patch("octoprint_bambucam.connector_led.set_chamber_light") as cset:
+            cset.side_effect = lambda _printer, on, _lg=None: sent.append(on) or True
             plugin._led_monitor = None
             plugin._make_mqtt = lambda: (_ for _ in ()).throw(
                 AssertionError("connector path should win")
@@ -232,32 +229,24 @@ class TestCurrentLedState:
 
     def test_prefers_the_connector_read(self, plugin):
         plugin._led_state = False
-        with patch(
-            "octoprint_bambucam.connector_led.current_state", return_value=True
-        ):
+        with patch("octoprint_bambucam.connector_led.current_state", return_value=True):
             assert plugin._current_led_state() is True
 
     def test_falls_back_to_the_monitor_observation(self, plugin):
         plugin._led_state = True
-        with patch(
-            "octoprint_bambucam.connector_led.current_state", return_value=None
-        ):
+        with patch("octoprint_bambucam.connector_led.current_state", return_value=None):
             assert plugin._current_led_state() is True
 
     def test_none_when_nothing_knows(self, plugin):
         plugin._led_state = None
-        with patch(
-            "octoprint_bambucam.connector_led.current_state", return_value=None
-        ):
+        with patch("octoprint_bambucam.connector_led.current_state", return_value=None):
             assert plugin._current_led_state() is None
 
 
 class TestLedMonitor:
     def test_start_uses_connector_when_available(self, plugin, app):
         with (
-            patch(
-                "octoprint_bambucam.connector_led.available", return_value=True
-            ),
+            patch("octoprint_bambucam.connector_led.available", return_value=True),
             patch(
                 "octoprint_bambucam.connector_led.current_state",
                 return_value=True,
@@ -272,9 +261,7 @@ class TestLedMonitor:
 
     def test_start_returns_no_serial_without_connector(self, plugin, app):
         plugin._effective_serial = lambda: ""
-        with patch(
-            "octoprint_bambucam.connector_led.available", return_value=False
-        ):
+        with patch("octoprint_bambucam.connector_led.available", return_value=False):
             out = _json(plugin, "led_monitor_start", {}, app)
         assert out == {"ok": False, "reason": "no_serial"}
 
@@ -291,9 +278,7 @@ class TestLedMonitor:
 
         with (
             patch("octoprint_bambucam.BambuMqttMonitor", FakeMonitor),
-            patch(
-                "octoprint_bambucam.connector_led.available", return_value=False
-            ),
+            patch("octoprint_bambucam.connector_led.available", return_value=False),
         ):
             out = _json(plugin, "led_monitor_start", {}, app)
         assert out["ok"] is True
@@ -322,9 +307,7 @@ class TestLedMonitor:
 
         with (
             patch("octoprint_bambucam.BambuMqttMonitor", FailMonitor),
-            patch(
-                "octoprint_bambucam.connector_led.available", return_value=False
-            ),
+            patch("octoprint_bambucam.connector_led.available", return_value=False),
         ):
             out = _json(plugin, "led_monitor_start", {}, app)
         assert out == {"ok": False, "reason": "unreachable"}
@@ -355,9 +338,7 @@ class TestLedMonitor:
         plugin._stream_url = lambda: ""
         plugin._effective_serial = lambda: "SER1"
         plugin._led_state = False
-        with patch(
-            "octoprint_bambucam.connector_led.current_state", return_value=None
-        ):
+        with patch("octoprint_bambucam.connector_led.current_state", return_value=None):
             with app.test_request_context("/"):
                 resp = plugin.on_api_get(flask.request)
         assert resp.get_json()["led_on"] is False
@@ -368,9 +349,7 @@ class TestLedMonitor:
         plugin._stream_url = lambda: ""
         plugin._effective_serial = lambda: "SER1"
         plugin._led_state = False  # stale monitor value
-        with patch(
-            "octoprint_bambucam.connector_led.current_state", return_value=True
-        ):
+        with patch("octoprint_bambucam.connector_led.current_state", return_value=True):
             with app.test_request_context("/"):
                 resp = plugin.on_api_get(flask.request)
         assert resp.get_json()["led_on"] is True  # connector wins
@@ -403,16 +382,14 @@ class TestPermissions:
             perms.SETTINGS.can.return_value = True
             perms.ADMIN.can.return_value = False
             with app.test_request_context():
-                with pytest.raises(Exception):  # flask.abort(403)
-                    plugin.on_api_command(
-                        "copy_timelapses", {"names": ["a.mp4"]}
-                    )
+                with pytest.raises(Forbidden):  # flask.abort(403)
+                    plugin.on_api_command("copy_timelapses", {"names": ["a.mp4"]})
 
     def test_settings_required_for_list(self, plugin, app):
         with patch("octoprint_bambucam.Permissions") as perms:
             perms.SETTINGS.can.return_value = False
             with app.test_request_context():
-                with pytest.raises(Exception):
+                with pytest.raises(Forbidden):
                     plugin.on_api_command("list_timelapses", {})
 
 
@@ -423,9 +400,7 @@ class TestPermissions:
 
 class TestFilenameBuild:
     def test_suffix_inserted_before_ext(self, plugin, tmp_path):
-        plugin._settings.get = lambda k: (
-            "_bambu" if k == ["download_suffix"] else ""
-        )
+        plugin._settings.get = lambda k: "_bambu" if k == ["download_suffix"] else ""
         dest = plugin._build_dest_path(str(tmp_path), "video1.mp4", None)
         assert os.path.basename(dest) == "video1_bambu.mp4"
 
@@ -435,9 +410,7 @@ class TestFilenameBuild:
         assert os.path.basename(dest) == "video1.mp4"
 
     def test_invalid_suffix_falls_back_to_none(self, plugin, tmp_path):
-        plugin._settings.get = lambda k: (
-            "../bad" if k == ["download_suffix"] else ""
-        )
+        plugin._settings.get = lambda k: "../bad" if k == ["download_suffix"] else ""
         dest = plugin._build_dest_path(str(tmp_path), "video1.mp4", None)
         # ../ stripped → suffix becomes "bad"? sanitize keeps "bad"; ensure no /
         assert "/" not in os.path.basename(dest)
@@ -450,9 +423,7 @@ class TestFilenameBuild:
         assert os.path.basename(dest) == "video1-1.mp4"
 
     def test_suffix_length_capped(self, plugin, tmp_path):
-        plugin._settings.get = lambda k: (
-            "x" * 100 if k == ["download_suffix"] else ""
-        )
+        plugin._settings.get = lambda k: "x" * 100 if k == ["download_suffix"] else ""
         suffix = plugin._sanitized_suffix()
         assert len(suffix) <= 32
 
@@ -478,9 +449,7 @@ class TestFilenameBuild:
         assert os.path.basename(dest) == "benchy.gcode.3mf_video1_bambu.mp4"
 
     def test_job_prefix_disabled(self, plugin, tmp_path):
-        self._prefix_settings(
-            plugin, {"video1.mp4": "benchy.gcode.3mf"}, enabled=False
-        )
+        self._prefix_settings(plugin, {"video1.mp4": "benchy.gcode.3mf"}, enabled=False)
         dest = plugin._build_dest_path(str(tmp_path), "video1.mp4", None)
         assert os.path.basename(dest) == "video1.mp4"
 
@@ -533,9 +502,7 @@ class TestFileSafety:
         plugin._settings.get = lambda k: ""
         with patch("octoprint_bambucam.timelapse_ops.shutil.disk_usage") as du:
             du.return_value = MagicMock(free=10)
-            dest = plugin._build_dest_path(
-                str(tmp_path), "video1.mp4", 1_000_000
-            )
+            dest = plugin._build_dest_path(str(tmp_path), "video1.mp4", 1_000_000)
         assert dest is None  # no_space
 
     def test_containment_rejects_escape(self, plugin):
@@ -807,9 +774,7 @@ class TestDateHandling:
         expect = datetime.datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M")
         assert f["date"] == expect
 
-    def test_uncopied_unknown_date_is_flagged_unreliable(
-        self, plugin, app, tmp_path
-    ):
+    def test_uncopied_unknown_date_is_flagged_unreliable(self, plugin, app, tmp_path):
         """An uncopied file with no recorded print date is not date_corrected
         and is flagged unreliable (the bogus camera-clock date must not be
         presented as real)."""
@@ -833,15 +798,11 @@ class TestDateHandling:
         assert "date_corrected" not in f
         assert f["date_unreliable"] is True
 
-    def test_uncopied_file_uses_recorded_print_date(
-        self, plugin, app, tmp_path
-    ):
+    def test_uncopied_file_uses_recorded_print_date(self, plugin, app, tmp_path):
         """An uncopied file whose name has a recorded PrintDone time shows that
         real date and is date_corrected (not unreliable)."""
         recorded = {"video_2026-05-18_17-18-25.avi": "2026-06-22 14:42"}
-        plugin._settings.get = lambda k: (
-            recorded if k == ["print_dates"] else ""
-        )
+        plugin._settings.get = lambda k: recorded if k == ["print_dates"] else ""
         plugin._settings.global_get_basefolder = lambda _x: str(tmp_path)
 
         class ListSvc(FakeService):
@@ -931,10 +892,7 @@ class TestTranscodeIntegration:
         plugin._make_transcoder = lambda: FakeTranscoder(ok=True)
         pm = plugin._plugin_manager
         plugin._run_batch("copy", ["clip.avi"])
-        states = [
-            c.args[1].get("state")
-            for c in pm.send_plugin_message.call_args_list
-        ]
+        states = [c.args[1].get("state") for c in pm.send_plugin_message.call_args_list]
         assert "converting" not in states
 
     def test_transcode_failure_keeps_avi_warns(self, plugin, tmp_path):
@@ -1065,13 +1023,13 @@ class TestThumbnailEndpoint:
         plugin._make_ftp = lambda: ThumbSvc(None)
         plugin.get_plugin_data_folder = lambda: str(tmp_path)
         with app.test_request_context("/?thumb=clip.avi"):
-            with pytest.raises(Exception):  # flask.abort(404)
+            with pytest.raises(NotFound):  # flask.abort(404)
                 plugin.on_api_get(flask.request)
 
     def test_traversal_name_404(self, plugin, app, tmp_path):
         plugin.get_plugin_data_folder = lambda: str(tmp_path)
         with app.test_request_context("/?thumb=" + "../../etc/passwd"):
-            with pytest.raises(Exception):  # flask.abort(404)
+            with pytest.raises(NotFound):  # flask.abort(404)
                 plugin.on_api_get(flask.request)
 
 
@@ -1131,9 +1089,7 @@ class TestLocalAvi:
         out = _json(plugin, "convert_local_avi", {"names": ["a.avi"]}, app)
         assert out == {"ok": False, "reason": "busy"}
 
-    def test_convert_queues_background_batch(
-        self, plugin, app, tmp_path, monkeypatch
-    ):
+    def test_convert_queues_background_batch(self, plugin, app, tmp_path, monkeypatch):
         plugin._settings.global_get_basefolder = lambda _x: str(tmp_path)
         plugin._make_transcoder = lambda: FakeTranscoder(avail=True)
         started = {}
@@ -1149,9 +1105,7 @@ class TestLocalAvi:
         monkeypatch.setattr(
             "octoprint_bambucam.timelapse_ops.threading.Thread", FakeThread
         )
-        out = _json(
-            plugin, "convert_local_avi", {"names": ["a.avi", "b.avi"]}, app
-        )
+        out = _json(plugin, "convert_local_avi", {"names": ["a.avi", "b.avi"]}, app)
         assert out == {"ok": True, "queued": 2}
         assert started["started"] is True
         assert started["args"] == (["a.avi", "b.avi"],)
@@ -1220,9 +1174,7 @@ class TestLocalAvi:
 
 
 class TestMovieDoneEvent:
-    def test_fires_movie_done_after_copy(
-        self, plugin, tmp_path, no_event_manager
-    ):
+    def test_fires_movie_done_after_copy(self, plugin, tmp_path, no_event_manager):
         plugin._settings.get = lambda k: ""
         plugin._settings.get_boolean = lambda k: False  # no transcode
         plugin._settings.global_get_basefolder = lambda _x: str(tmp_path)

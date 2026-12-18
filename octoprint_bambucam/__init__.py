@@ -13,16 +13,22 @@ import os
 import threading
 import urllib.parse
 import urllib.request
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Optional
 
 import flask
 import octoprint.plugin
 from octoprint.access.permissions import Permissions
+from octoprint.events import Events
 from octoprint.schema.webcam import RatioEnum, Webcam, WebcamCompatibility
+from octoprint.util.version import (
+    get_octoprint_version_string,
+    is_octoprint_compatible,
+)
 from octoprint.webcams import WebcamNotAbleToTakeSnapshotException
 
 from . import bambu_connector, connector_led, render_presets
-from ._version import VERSION as _PLUGIN_VERSION
 from .auto_led import AutoLedMixin
 from .autosync import AutoSyncMixin
 from .daemon import WebcamdManager
@@ -40,10 +46,27 @@ from .render_paths import (
 )
 from .timelapse_ops import TimelapseOpsMixin
 
+# OctoPrint's printer states of a print, from its start to its end.
+_PRINTING_STATES = (
+    "STARTING",
+    "PRINTING",
+    "PAUSING",
+    "PAUSED",
+    "RESUMING",
+    "FINISHING",
+    "CANCELLING",
+)
+
 if TYPE_CHECKING:
     from octoprint.plugin import PluginSettings
     from octoprint.plugin.core import PluginManager
     from octoprint.printer import PrinterInterface
+
+# Version lives in pyproject.toml; read it back from the package metadata.
+try:
+    _PLUGIN_VERSION = _pkg_version("BambuCam")
+except PackageNotFoundError:
+    _PLUGIN_VERSION = "0.0.0+unknown"
 
 
 # settings keys that require a daemon restart when changed
@@ -113,6 +136,9 @@ class BambucamPlugin(
         self._led_lock = threading.Lock()
         self._led_monitor: Optional[BambuMqttMonitor] = None
         self._led_state: Optional[bool] = None
+        self._print_running = False
+        self._print_printed = False
+        self._printer_was_idle = False
         self._init_autosync()
         self._init_ipcam_sync()
         self._init_raw_files()
@@ -160,9 +186,7 @@ class BambucamPlugin(
         if not self._settings.get(["hostname"]) or not self._settings.get(
             ["access_code"]
         ):
-            self._logger.info(
-                "BambuCam is not configured yet, not starting webcamd"
-            )
+            self._logger.info("BambuCam is not configured yet, not starting webcamd")
             return
         if self._manager is None:
             self._logger.error("webcamd manager not initialized")
@@ -175,22 +199,48 @@ class BambucamPlugin(
         self.stop_render_pipeline()
         self._stop_led_monitor()
         self._cancel_auto_led()
+        self._cancel_baselines()
         if self._manager is not None:
             self._manager.stop()
 
     def on_event(self, event, payload) -> None:
         """Fan a printer event out to the post-print pipelines.
 
-        ``AutoSyncMixin.on_event`` drives the render-gate flags and the serial
-        post-print pipeline; ``on_ipcam_event`` snapshots the ``/ipcam``
-        baseline at ``PrintStarted`` for pipeline stage 3; ``on_auto_led_event``
-        switches the chamber light on/off around the job.
+        ``AutoSyncMixin.on_event`` drives the render-gate flags, lists the
+        SD-card and ``/ipcam`` baselines after ``PrintStarted`` and runs the
+        serial post-print pipeline; ``on_auto_led_event`` switches the chamber
+        light on/off around the job.
 
         Called explicitly rather than through ``super()`` because the mixins
         each own the hook name; adding a consumer means adding a call here.
+
+        The Bambu connector reports a resumed print as started again, and every
+        event twice while a lost connection lingers. Unless the printer was idle
+        in between, such a start is dropped: it would move the baselines past the
+        footage recorded before the pause and forget that the light was switched
+        by hand. While it asks for the print options, the connector may also
+        report the end of the print before as the one of the new print; an end
+        before anything was printed starts no pipeline.
         """
-        AutoSyncMixin.on_event(self, event, payload)
-        self.on_ipcam_event(event, payload)
+        if event == Events.PRINTER_STATE_CHANGED:
+            state = (payload or {}).get("state_id")
+            if state == "PRINTING":
+                self._print_printed = True
+            if state not in _PRINTING_STATES:
+                self._printer_was_idle = True
+        elif event == Events.PRINT_STARTED:
+            if self._print_running and not self._printer_was_idle:
+                self._logger.debug("print goes on, keeping the baselines")
+                return
+            self._print_running = True
+            self._print_printed = False
+            self._printer_was_idle = False
+        elif event in (Events.PRINT_DONE, Events.PRINT_FAILED, Events.PRINT_CANCELLED):
+            self._print_running = False
+        if event == Events.PRINT_DONE and not self._print_printed:
+            self._cancel_baselines()
+        else:
+            AutoSyncMixin.on_event(self, event, payload)
         self.on_auto_led_event(event, payload)
 
     def get_settings_defaults(self):
@@ -316,9 +366,7 @@ class BambucamPlugin(
             self._logger.error("webcamd manager not initialized")
             return result
         if self._settings.get_boolean(["enabled"]):
-            self._logger.info(
-                "daemon-relevant settings changed, restarting webcamd"
-            )
+            self._logger.info("daemon-relevant settings changed, restarting webcamd")
             ok, error = self._manager.restart(self._daemon_config())
             if not ok:
                 self._logger.error("could not restart webcamd: %s", error)
@@ -570,9 +618,7 @@ class BambucamPlugin(
             return response
         return self._dispatch_admin_command(command, data)
 
-    def _dispatch_non_admin_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_non_admin_command(self, command, data) -> Optional[flask.Response]:
         """Commands with their own (non-ADMIN) permission check.
 
         Returns ``None`` for any command it doesn't own, so the caller falls
@@ -601,9 +647,7 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_raw_pipeline_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_raw_pipeline_command(self, command, data) -> Optional[flask.Response]:
         """Raw Files pipeline commands, split by required permission.
 
         Reads need SETTINGS (like the timelapse listing); anything that
@@ -622,18 +666,14 @@ class BambucamPlugin(
 
         return None
 
-    def _dispatch_admin_command(
-        self, command, data
-    ) -> Optional[flask.Response]:
+    def _dispatch_admin_command(self, command, data) -> Optional[flask.Response]:
         """Remaining commands, all requiring ADMIN permission."""
         if not Permissions.ADMIN.can():
             flask.abort(403)
 
         if command in self._TIMELAPSE_OPS:
             names = data.get("names") or []
-            return self._handle_timelapse_op(
-                self._TIMELAPSE_OPS[command], names
-            )
+            return self._handle_timelapse_op(self._TIMELAPSE_OPS[command], names)
 
         if command == "convert_local_avi":
             names = data.get("names") or []
@@ -655,13 +695,9 @@ class BambucamPlugin(
         """Zero-arg SETTINGS-permission commands (manager already checked
         for those that need it)."""
         if command == "detect_connector":
-            return flask.jsonify(
-                ok=True, connector=self._detect_connector().as_dict()
-            )
+            return flask.jsonify(ok=True, connector=self._detect_connector().as_dict())
         if command == "ffmpeg_status":
-            return flask.jsonify(
-                ok=True, ffmpeg=self._make_transcoder().status()
-            )
+            return flask.jsonify(ok=True, ffmpeg=self._make_transcoder().status())
         if command == "fetch_info":
             if self._manager is None:  # caller guarantees; belt-and-braces
                 flask.abort(500)
@@ -757,9 +793,7 @@ class BambucamPlugin(
                             error,
                         )
                 except OSError:
-                    self._logger.exception(
-                        "could not resume webcamd after harvest"
-                    )
+                    self._logger.exception("could not resume webcamd after harvest")
 
     def _effective_serial(self) -> str:
         """Return the printer serial for MQTT, or ``""`` if unknown.
@@ -802,9 +836,7 @@ class BambucamPlugin(
         no locking of its own.
         """
         try:
-            if not connector_led.set_chamber_light(
-                self._printer, on, self._logger
-            ):
+            if not connector_led.set_chamber_light(self._printer, on, self._logger):
                 monitor = self._led_monitor
                 if monitor is not None:
                     monitor.set_chamber_light(on)
@@ -932,9 +964,7 @@ class BambucamPlugin(
                     # If neither exists, we flag the raw date as unreliable so
                     # the UI can mark it instead of pretending it is correct.
                     real_date = (
-                        self._local_copy_date(local)
-                        if local is not None
-                        else None
+                        self._local_copy_date(local) if local is not None else None
                     )
                     if real_date is None:
                         real_date = print_dates.get(f["name"])
@@ -987,6 +1017,20 @@ class BambucamPlugin(
                 "user": "Ajimaru",
                 "repo": "OctoPrint-BambuCam",
                 "current": self._plugin_version,
+                # Pre-releases are offered only on the pre-release channel; its key must
+                # differ from the stable branch, or OctoPrint treats the channel as stable.
+                "stable_branch": {
+                    "name": "Stable",
+                    "branch": "main",
+                    "commitish": ["main"],
+                },
+                "prerelease_branches": [
+                    {
+                        "name": "Pre-release",
+                        "branch": "prerelease",
+                        "commitish": ["main", "dev"],
+                    }
+                ],
                 "pip": "https://github.com/Ajimaru/OctoPrint-BambuCam"
                 "/archive/{target_version}.zip",
             }
@@ -1028,9 +1072,7 @@ class BambucamPlugin(
             "access_code": access_code,
             "port": self._settings.get_int(["port"]),
             "bind_address": self._settings.get(["bind_address"]),
-            "override_resolution": self._settings.get_boolean(
-                ["override_resolution"]
-            ),
+            "override_resolution": self._settings.get_boolean(["override_resolution"]),
             "width": self._settings.get_int(["width"]),
             "height": self._settings.get_int(["height"]),
             "rotate": self._settings.get_int(["rotate"]),
@@ -1066,13 +1108,31 @@ class BambucamPlugin(
         )
 
 
+# Minimum OctoPrint, checked here instead of a pip requirement, which could
+# upgrade the host's OctoPrint.
+OCTOPRINT_COMPAT = ">=1.10.0"
+
+
+def __plugin_check__():
+    """Keep the plugin off OctoPrint versions it does not support."""
+    if is_octoprint_compatible(OCTOPRINT_COMPAT):
+        return True
+    logging.getLogger("octoprint.plugins.bambucam").error(
+        "BambuCam requires OctoPrint %s, but this is OctoPrint %s. "
+        "The plugin will not be loaded. Please update OctoPrint.",
+        OCTOPRINT_COMPAT,
+        get_octoprint_version_string(),
+    )
+    return False
+
+
 __plugin_name__ = "BambuCam"
 __plugin_version__ = _PLUGIN_VERSION
 __plugin_author__ = "Ajimaru"
 __plugin_url__ = "https://github.com/Ajimaru/OctoPrint-BambuCam"
 __plugin_description__ = "Bambu Lab camera stream integration for OctoPrint"
 __plugin_license__ = "AGPL-3.0-or-later"
-__plugin_pythoncompat__ = ">=3.9,<4"
+__plugin_pythoncompat__ = ">=3.9,<3.16"
 __plugin_implementation__ = BambucamPlugin()
 __plugin_hooks__ = {
     "octoprint.plugin.softwareupdate.check_config": (

@@ -88,9 +88,7 @@ def _bambu_printer(printer, logger=None):
             return None
         connector = getattr(connection, "connector", None)
         if connector != _BAMBU_CONNECTOR:
-            _dbg(
-                logger, "active connection not bambu (connector=%r)", connector
-            )
+            _dbg(logger, "active connection not bambu (connector=%r)", connector)
             return None
         client = getattr(connection, "_client", None)
         # bpm.BambuPrinter exposes light_state; require it so the API fits

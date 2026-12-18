@@ -77,9 +77,7 @@ class FfprobeRunner:
         contract so the UI can reuse the same indicator).
         """
         path = self._ffprobe or ""
-        executable = bool(
-            path and os.path.isfile(path) and os.access(path, os.X_OK)
-        )
+        executable = bool(path and os.path.isfile(path) and os.access(path, os.X_OK))
         return {
             "path": path,
             "configured": self._ffprobe is not None,

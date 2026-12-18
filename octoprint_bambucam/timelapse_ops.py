@@ -89,17 +89,13 @@ class TimelapseOpsMixin:
                     batch = {"done": done, "total": total}
                     if name not in listing:
                         summary["skipped"] += 1
-                        self._emit_op(
-                            op, name, "skipped", batch, reason="bad_name"
-                        )
+                        self._emit_op(op, name, "skipped", batch, reason="bad_name")
                         continue
                     try:
                         self._process_one(svc, op, name, batch, summary)
                     except FtpError as exc:
                         summary["skipped"] += 1
-                        self._emit_op(
-                            op, name, "error", batch, reason=exc.reason
-                        )
+                        self._emit_op(op, name, "error", batch, reason=exc.reason)
                     except OSError as exc:
                         summary["skipped"] += 1
                         reason = (
@@ -118,9 +114,7 @@ class TimelapseOpsMixin:
             )
         except (RuntimeError, ValueError, TypeError, KeyError):
             self._logger.exception("timelapse batch failed")
-            self._emit_op(
-                op, "", "error", {"done": done, "total": total}, reason="error"
-            )
+            self._emit_op(op, "", "error", {"done": done, "total": total}, reason="error")
         finally:
             with self._ftp_lock:
                 self._ftp_busy = False
@@ -232,9 +226,7 @@ class TimelapseOpsMixin:
                     "gcode": "unknown",
                     "movie": movie_path,
                     "movie_basename": os.path.basename(movie_path),
-                    "movie_prefix": os.path.splitext(
-                        os.path.basename(movie_path)
-                    )[0],
+                    "movie_prefix": os.path.splitext(os.path.basename(movie_path))[0],
                 },
             )
         except (RuntimeError, ValueError, TypeError, AttributeError, KeyError):
@@ -253,9 +245,7 @@ class TimelapseOpsMixin:
         return TimelapseTranscoder(
             self._logger,
             ffmpeg_path=self._settings.global_get(["webcam", "ffmpeg"]),
-            videocodec=self._settings.global_get(
-                ["webcam", "ffmpegVideoCodec"]
-            ),
+            videocodec=self._settings.global_get(["webcam", "ffmpegVideoCodec"]),
             bitrate=self._settings.global_get(["webcam", "bitrate"]),
             threads=self._settings.get_int(["ffmpeg_threads"]),
             thumbnail_commandline=self._settings.global_get(
@@ -300,9 +290,7 @@ class TimelapseOpsMixin:
         try:
             os.remove(avi_path)
         except OSError:
-            self._logger.warning(
-                "could not remove %s after transcode", avi_path
-            )
+            self._logger.warning("could not remove %s after transcode", avi_path)
         return mp4_path, None
 
     @staticmethod
@@ -375,16 +363,12 @@ class TimelapseOpsMixin:
                 safe = sanitize_filename(os.path.basename(name))
                 if not safe or safe not in known:
                     summary["skipped"] += 1
-                    self._emit_convert(
-                        name, "skipped", batch, reason="bad_name"
-                    )
+                    self._emit_convert(name, "skipped", batch, reason="bad_name")
                     continue
                 avi_path = os.path.join(basefolder, safe)
                 if not self._is_contained(avi_path, basefolder):
                     summary["skipped"] += 1
-                    self._emit_convert(
-                        name, "skipped", batch, reason="bad_name"
-                    )
+                    self._emit_convert(name, "skipped", batch, reason="bad_name")
                     continue
                 self._convert_one(transcoder, name, avi_path, batch, summary)
         except Exception:  # noqa: BLE001
@@ -438,9 +422,7 @@ class TimelapseOpsMixin:
             self._logger.warning("could not remove %s", avi_path)
         self._fire_movie_done(mp4_path)
         summary["converted"] += 1
-        self._emit_convert(
-            name, "done", batch, renamed=os.path.basename(mp4_path)
-        )
+        self._emit_convert(name, "done", batch, renamed=os.path.basename(mp4_path))
 
     def _emit_convert(
         self, name, state, batch, *, reason=None, renamed=None, percent=None

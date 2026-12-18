@@ -88,9 +88,7 @@ class RawFilesOpsMixin:
         path = (self._settings.get(["ffprobe_path"]) or "").strip()
         if not path:
             path = (
-                fallback_ffprobe_path(
-                    self._settings.global_get(["webcam", "ffmpeg"])
-                )
+                fallback_ffprobe_path(self._settings.global_get(["webcam", "ffmpeg"]))
                 or ""
             )
         return FfprobeRunner(self._logger, ffprobe_path=path)
@@ -179,9 +177,7 @@ class RawFilesOpsMixin:
                 os.remove(thumb)
             except OSError:
                 continue
-            self._logger.info(
-                "startup: removed orphaned thumbnail for %s", stem
-            )
+            self._logger.info("startup: removed orphaned thumbnail for %s", stem)
 
     def _recover_interrupted_harvests(self) -> None:
         """Discard groups a failed harvest left without usable footage.
@@ -337,10 +333,7 @@ class RawFilesOpsMixin:
             options=RenderOptions(
                 ffmpeg_path=self._ffmpeg_path(),
                 threads=self._ffmpeg_threads(),
-                timeout=(
-                    self._settings.get_int(["render_timeout"])
-                    or TRANSCODE_TIMEOUT
-                ),
+                timeout=(self._settings.get_int(["render_timeout"]) or TRANSCODE_TIMEOUT),
                 gcode_thumb=self._raw_gcode_thumb(job.get("print_id")),
             ),
         )
@@ -412,9 +405,7 @@ class RawFilesOpsMixin:
     def handle_scan_raw(self) -> flask.Response:
         """Rescan ``raw/chunks/`` (+ ffprobe) and return the fresh list."""
         groups = self._library().scan()
-        threading.Thread(
-            target=self._ensure_thumbs, args=(groups,), daemon=True
-        ).start()
+        threading.Thread(target=self._ensure_thumbs, args=(groups,), daemon=True).start()
         return flask.jsonify(ok=True, groups=groups, jobs=self._queue().jobs())
 
     def handle_start_render(self, data) -> flask.Response:
@@ -477,9 +468,7 @@ class RawFilesOpsMixin:
                 return
             result = self._queue().enqueue(print_id, preset, chunks)
             if result.get("ok"):
-                self._logger.info(
-                    "auto-render: queued %s (%s)", print_id, preset
-                )
+                self._logger.info("auto-render: queued %s (%s)", print_id, preset)
             else:
                 self._logger.info(
                     "auto-render: not queued for %s (%s)",
@@ -595,9 +584,7 @@ class RawFilesOpsMixin:
         chunk in the group sharing that key, so slot siblings stay together.
         A tampered payload can only ever select the group's own chunk names.
         """
-        present = {
-            c["file"] for c in group.get("chunks", []) if c.get("present")
-        }
+        present = {c["file"] for c in group.get("chunks", []) if c.get("present")}
         wanted = {os.path.basename(str(n)) for n in (requested or [])}
         wanted &= present
         keys = {_pair_key(name) for name in wanted}
@@ -623,9 +610,7 @@ class RawFilesOpsMixin:
             except FileNotFoundError:
                 removed.add(name)
             except OSError:
-                self._logger.warning(
-                    "could not delete chunk %s/%s", print_id, name
-                )
+                self._logger.warning("could not delete chunk %s/%s", print_id, name)
         return removed
 
     def _rewrite_order(self, print_id, removed) -> None:
@@ -666,9 +651,7 @@ class RawFilesOpsMixin:
                 json.dump(kept, fh)
             os.replace(tmp, order_file)
         except OSError:
-            self._logger.warning(
-                "could not rewrite order.json for %s", print_id
-            )
+            self._logger.warning("could not rewrite order.json for %s", print_id)
 
     def handle_render_status(self) -> flask.Response:
         """Return the render-queue jobs (polling fallback for the UI)."""
@@ -687,9 +670,7 @@ class RawFilesOpsMixin:
         actually run.
         """
         path = self._ffmpeg_path()
-        executable = bool(
-            path and os.path.isfile(path) and os.access(path, os.X_OK)
-        )
+        executable = bool(path and os.path.isfile(path) and os.access(path, os.X_OK))
         return flask.jsonify(
             ok=True,
             ffmpeg={

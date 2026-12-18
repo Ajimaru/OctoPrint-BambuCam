@@ -146,9 +146,7 @@ class TestTestConnection:
 
         with patch("socket.create_connection", return_value=mock_sock):
             with patch("ssl.SSLContext", return_value=mock_ctx):
-                ok, reason = WebcamdManager.test_connection(
-                    "printer.local", "12345678"
-                )
+                ok, reason = WebcamdManager.test_connection("printer.local", "12345678")
 
         assert ok is True
         assert reason == "ok"
@@ -163,9 +161,7 @@ class TestTestConnection:
 
         with patch("socket.create_connection", return_value=mock_sock):
             with patch("ssl.SSLContext", return_value=mock_ctx):
-                ok, reason = WebcamdManager.test_connection(
-                    "printer.local", "wrong"
-                )
+                ok, reason = WebcamdManager.test_connection("printer.local", "wrong")
 
         assert ok is False
         assert reason == "auth_failed"
@@ -268,9 +264,7 @@ class TestValidate:
     def test_valid_config(self, manager, valid_config):
         """A fully valid config returns None (no error)."""
         with patch("os.path.isfile", return_value=True):
-            with patch.object(
-                WebcamdManager, "port_in_use", return_value=False
-            ):
+            with patch.object(WebcamdManager, "port_in_use", return_value=False):
                 result = manager._validate(valid_config)
         assert result is None
 
@@ -394,8 +388,7 @@ class TestPumpLogs:
         lines = [
             "2024-01-01 12:00:00.123456: web server started",
             "2024-01-01 12:00:00.123456: creating socket",
-            "2024-01-01 12:00:00.123456: printer unreachable "
-            "(check hostname)",
+            "2024-01-01 12:00:00.123456: printer unreachable (check hostname)",
             "2024-01-01 12:00:00.123456: no data received - possible "
             "invalid access code provided",
         ]
@@ -636,9 +629,7 @@ class TestStart:
     def test_start_valid_config(self, manager, valid_config):
         """A valid config spawns the process and returns (True, None)."""
         with patch("os.path.isfile", return_value=True):
-            with patch.object(
-                WebcamdManager, "port_in_use", return_value=False
-            ):
+            with patch.object(WebcamdManager, "port_in_use", return_value=False):
                 with patch("subprocess.Popen") as mock_popen:
                     proc = MagicMock()
                     proc.pid = 1234
@@ -654,9 +645,7 @@ class TestStart:
     def test_start_spawn_failure(self, manager, valid_config):
         """An OSError from Popen is reported as (False, error)."""
         with patch("os.path.isfile", return_value=True):
-            with patch.object(
-                WebcamdManager, "port_in_use", return_value=False
-            ):
+            with patch.object(WebcamdManager, "port_in_use", return_value=False):
                 with patch(
                     "subprocess.Popen",
                     side_effect=OSError("no such file"),
@@ -669,9 +658,7 @@ class TestStart:
         """start() resets the stop_requested flag set by a previous stop()."""
         manager._stop_requested = True
         with patch("os.path.isfile", return_value=True):
-            with patch.object(
-                WebcamdManager, "port_in_use", return_value=False
-            ):
+            with patch.object(WebcamdManager, "port_in_use", return_value=False):
                 with patch("subprocess.Popen") as mock_popen:
                     proc = MagicMock()
                     proc.pid = 1234
@@ -694,9 +681,7 @@ class TestRestart:
         """A new config passed to restart() is forwarded to start()."""
         new_cfg = dict(valid_config, hostname="192.168.1.99")
         with patch.object(manager, "stop"):
-            with patch.object(
-                manager, "start", return_value=(True, None)
-            ) as mock_start:
+            with patch.object(manager, "start", return_value=(True, None)) as mock_start:
                 manager.restart(new_cfg)
         mock_start.assert_called_once_with(new_cfg)
 
@@ -705,9 +690,7 @@ class TestRestart:
         manager._config = dict(valid_config)
         stored = manager._config
         with patch.object(manager, "stop"):
-            with patch.object(
-                manager, "start", return_value=(True, None)
-            ) as mock_start:
+            with patch.object(manager, "start", return_value=(True, None)) as mock_start:
                 manager.restart(None)
         mock_start.assert_called_once_with(stored)
 
@@ -853,9 +836,7 @@ class TestWatchdog:
         manager._restart_timestamps = [now, now, now, now, now]
 
         with patch("time.sleep"):
-            with patch.object(
-                manager, "_spawn", return_value=(True, None)
-            ) as mock_spawn:
+            with patch.object(manager, "_spawn", return_value=(True, None)) as mock_spawn:
                 manager._watchdog(proc, 1)
 
         # offline path reconnects via _spawn without touching the crash budget
@@ -863,9 +844,7 @@ class TestWatchdog:
         assert manager._restart_timestamps == [now, now, now, now, now]
         assert manager._last_error is None
 
-    def test_offline_exit_no_reconnect_when_autorestart_off(
-        self, manager, valid_config
-    ):
+    def test_offline_exit_no_reconnect_when_autorestart_off(self, manager, valid_config):
         """With autorestart disabled, an offline exit does not respawn."""
         proc = MagicMock()
         proc.poll.return_value = 75
@@ -896,9 +875,7 @@ class TestWatchdog:
         assert "crashed" in states
         assert "offline" not in states
 
-    def test_gave_up_after_max_restarts(
-        self, manager_with_callback, valid_config
-    ):
+    def test_gave_up_after_max_restarts(self, manager_with_callback, valid_config):
         """Exceeding max_restarts fires 'gave_up' and stops restarting."""
         m, cb = manager_with_callback
         proc = MagicMock()
@@ -929,9 +906,7 @@ class TestWatchdog:
         manager._started_at = time.monotonic()
 
         with patch("time.sleep"):
-            with patch.object(
-                manager, "_spawn", return_value=(True, None)
-            ) as mock_spawn:
+            with patch.object(manager, "_spawn", return_value=(True, None)) as mock_spawn:
                 manager._watchdog(proc, 1)
 
         mock_spawn.assert_called_once()

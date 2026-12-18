@@ -6,8 +6,10 @@
 import logging
 import threading
 
+import pytest
 from octoprint.events import Events
 
+from octoprint_bambucam import autosync
 from octoprint_bambucam.autosync import AutoSyncMixin
 
 
@@ -309,6 +311,74 @@ def test_print_started_cancels_pending():
     assert host._autosync_cancel is None
 
 
+class _FakeTimer:
+    """Stands in for ``threading.Timer``: fires only when told to."""
+
+    created: list = []
+
+    def __init__(self, delay, function):
+        self.delay = delay
+        self.function = function
+        self.started = False
+        self.cancelled = False
+        _FakeTimer.created.append(self)
+
+    def start(self):
+        self.started = True
+
+    def cancel(self):
+        self.cancelled = True
+
+
+@pytest.fixture
+def timers(monkeypatch):
+    """Collect the timers the mixin creates."""
+    _FakeTimer.created = []
+    monkeypatch.setattr("octoprint_bambucam.autosync.threading.Timer", _FakeTimer)
+    return _FakeTimer.created
+
+
+@pytest.mark.parametrize("ipcam", [True, False])
+def test_baselines_are_listed_later_and_one_after_the_other(timers, ipcam):
+    """Nothing touches the printer's FTPS server right at the print start."""
+    host = _Host(_settings(auto_download_ipcam=ipcam))
+    listed = []
+    host._snapshot_print_baseline = lambda: listed.append("videos")
+    host._snapshot_ipcam_baseline = lambda: listed.append("ipcam")
+    host._print_baseline = {"old.avi": 1}
+
+    host.on_event(Events.PRINT_STARTED, {})
+    assert host._print_baseline is None
+    assert not listed
+    [timer] = timers
+    assert timer.started
+    assert timer.delay == autosync._BASELINE_DELAY_SECONDS
+
+    timer.function()
+    assert listed == (["videos", "ipcam"] if ipcam else ["videos"])
+
+
+def test_listed_baselines_are_logged(timers, caplog):
+    """The log says what later downloads are compared with."""
+    host = _Host(_settings(auto_download_ipcam=True), sd_names=["a.avi", "b.avi"])
+    host._snapshot_ipcam_baseline = lambda: None
+    host.on_event(Events.PRINT_STARTED, {})
+    with caplog.at_level(logging.INFO):
+        timers[0].function()
+    assert "print baselines: 2 SD-card videos, no /ipcam chunks" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "event", [Events.PRINT_STARTED, Events.PRINT_FAILED, Events.PRINT_CANCELLED]
+)
+def test_pending_baselines_end_with_their_print(timers, event):
+    """A print that ends or is replaced early lists nothing."""
+    host = _Host(_settings())
+    host.on_event(Events.PRINT_STARTED, {})
+    host.on_event(event, {})
+    assert timers[0].cancelled
+
+
 def test_wait_until_idle_returns_false_on_cancel():
     """Waiting for idle returns False when the cancel event is set."""
     host = _Host(_settings())
@@ -358,9 +428,7 @@ def test_print_done_schedules_and_pulls(monkeypatch):
             started.append(True)
             self._target(*self._args)
 
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.threading.Thread", _SyncThread
-    )
+    monkeypatch.setattr("octoprint_bambucam.autosync.threading.Thread", _SyncThread)
     host._on_print_done()
     assert started == [True]
     assert host.ran == [("copy", ["video_2026-05-18_06-50-48.avi"])]
@@ -383,12 +451,8 @@ def test_print_done_supersedes_pending():
 def _no_wait(monkeypatch):
     """Make the recorder loop tick instantly (no real sleeping/waiting)."""
     ticks = iter(range(0, 100000, 100))
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.time.sleep", lambda _s: None
-    )
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.time.monotonic", lambda: next(ticks)
-    )
+    monkeypatch.setattr("octoprint_bambucam.autosync.time.sleep", lambda _s: None)
+    monkeypatch.setattr("octoprint_bambucam.autosync.time.monotonic", lambda: next(ticks))
 
 
 def test_record_print_date_stamps_new_video(monkeypatch):
@@ -425,12 +489,8 @@ def test_record_print_date_no_change(monkeypatch):
     """If nothing is new or grown within the window, nothing is recorded."""
     host = _Host(_settings(print_dates={}))
     seq = iter([0, 1, 9_999_999, 9_999_999])
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.time.sleep", lambda _s: None
-    )
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.time.monotonic", lambda: next(seq)
-    )
+    monkeypatch.setattr("octoprint_bambucam.autosync.time.sleep", lambda _s: None)
+    monkeypatch.setattr("octoprint_bambucam.autosync.time.monotonic", lambda: next(seq))
     baseline = {"video_2026-05-18_03-02-39.avi": 100}
     host._snapshot_videos = lambda: {"video_2026-05-18_03-02-39.avi": 100}
     host._record_print_date_worker("2026-06-22 14:42", baseline)
@@ -453,17 +513,13 @@ def test_record_print_date_spawns_worker(monkeypatch):
         def start(self):
             self._target(*self._args)
 
-    monkeypatch.setattr(
-        "octoprint_bambucam.autosync.threading.Thread", _SyncThread
-    )
+    monkeypatch.setattr("octoprint_bambucam.autosync.threading.Thread", _SyncThread)
     host._snapshot_videos = lambda: {
         "video_2026-05-18_03-02-39.avi": 100,
         "video_2026-05-18_06-26-58.avi": 8363434,
     }
     host._record_print_date()
-    assert "video_2026-05-18_06-26-58.avi" in host._settings.get(
-        ["print_dates"]
-    )
+    assert "video_2026-05-18_06-26-58.avi" in host._settings.get(["print_dates"])
 
 
 def test_record_print_date_no_baseline_falls_back(monkeypatch):
@@ -481,9 +537,7 @@ def test_record_print_date_no_baseline_falls_back(monkeypatch):
     )
     host._snapshot_videos = lambda: next(snaps)
     host._record_print_date_worker("2026-06-22 14:42", None)
-    assert "video_2026-05-18_06-26-58.avi" in host._settings.get(
-        ["print_dates"]
-    )
+    assert "video_2026-05-18_06-26-58.avi" in host._settings.get(["print_dates"])
 
 
 def test_record_print_date_initial_list_fails(monkeypatch):
@@ -520,9 +574,7 @@ def test_snapshot_print_baseline_records_sizes():
 def test_record_print_date_preserves_existing(monkeypatch):
     """Recording a new date keeps previously-recorded entries."""
     host = _Host(
-        _settings(
-            print_dates={"video_2026-05-18_03-02-39.avi": "2026-06-01 10:00"}
-        )
+        _settings(print_dates={"video_2026-05-18_03-02-39.avi": "2026-06-01 10:00"})
     )
     _no_wait(monkeypatch)
     baseline = {"video_2026-05-18_03-02-39.avi": 100}
@@ -624,9 +676,7 @@ def test_record_print_date_stores_print_jobs(monkeypatch):
     host._snapshot_videos = lambda: {
         "video_2026-05-18_06-26-58.avi": 8363434,
     }
-    host._record_print_date_worker(
-        "2026-06-22 14:42", baseline, gcode="gearbox.gcode"
-    )
+    host._record_print_date_worker("2026-06-22 14:42", baseline, gcode="gearbox.gcode")
     assert host._settings.get(["print_jobs"]) == {
         "video_2026-05-18_06-26-58.avi": "gearbox.gcode"
     }

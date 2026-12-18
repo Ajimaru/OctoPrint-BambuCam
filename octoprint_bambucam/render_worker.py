@@ -104,20 +104,14 @@ class RenderWorker:
             raise RenderError("no_ffmpeg", "ffmpeg path not configured")
         print_id = job["print_id"]
         sources = self._resolve_sources(print_id, job.get("chunks") or [])
-        concat_path = os.path.join(
-            self._paths.work_dir, f"{job['jobid']}.concat.avi"
-        )
-        list_path = os.path.join(
-            self._paths.work_dir, f"{job['jobid']}.list.txt"
-        )
+        concat_path = os.path.join(self._paths.work_dir, f"{job['jobid']}.concat.avi")
+        list_path = os.path.join(self._paths.work_dir, f"{job['jobid']}.list.txt")
         tmp_mp4 = os.path.join(self._paths.work_dir, f"{job['jobid']}.tmp.mp4")
         try:
             concat_src = self._concat(
                 sources, list_path, concat_path, cancel, progress_cb
             )
-            self._render(
-                concat_src, tmp_mp4, job.get("preset"), cancel, progress_cb
-            )
+            self._render(concat_src, tmp_mp4, job.get("preset"), cancel, progress_cb)
             final = self._publish(print_id, job.get("preset"), tmp_mp4)
         finally:
             _silent_remove(list_path)
@@ -144,9 +138,7 @@ class RenderWorker:
             raise RenderError("no_chunks", print_id)
         return resolved
 
-    def _concat(
-        self, sources, list_path, concat_path, cancel, progress_cb
-    ) -> str:
+    def _concat(self, sources, list_path, concat_path, cancel, progress_cb) -> str:
         """Lossless ``-c copy`` concat; return the path to feed the render.
 
         A single-chunk selection skips ffmpeg entirely and renders the lone
@@ -273,9 +265,7 @@ class RenderWorker:
                 json.dump(payload, fh)
             os.replace(tmp, marker)
         except OSError:
-            self._logger.warning(
-                "could not write rendered marker for %s", print_id
-            )
+            self._logger.warning("could not write rendered marker for %s", print_id)
 
     def _exec(self, cmd, cancel, *, progress_cb=None) -> None:
         self._logger.debug("ffmpeg render cmd: %s", " ".join(cmd))

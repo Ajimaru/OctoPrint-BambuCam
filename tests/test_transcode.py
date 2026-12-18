@@ -96,9 +96,7 @@ class TestTranscode:
                 fh.write(b"mp4")
             return 0, ""
 
-        t = TimelapseTranscoder(
-            logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner
-        )
+        t = TimelapseTranscoder(logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner)
         t.transcode(avi, mp4)
         assert os.path.exists(mp4)
         assert not os.path.exists(mp4 + ".part")
@@ -188,9 +186,7 @@ class TestThumbnail:
                 fh.write(b"jpg")
             return 0, ""
 
-        t = TimelapseTranscoder(
-            logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner
-        )
+        t = TimelapseTranscoder(logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner)
         assert t.create_thumbnail(mp4, thumb) is True
         assert os.path.exists(thumb)
         assert "-sseof" in seen["cmd"]
@@ -216,9 +212,7 @@ class TestThumbnail:
                 fh.write(b"jpg")
             return 0, ""
 
-        t = TimelapseTranscoder(
-            logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner
-        )
+        t = TimelapseTranscoder(logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner)
         assert t.create_thumbnail(mp4, thumb) is True
         assert len(calls) == 2  # end-seek, then start-frame retry
         assert "-sseof" not in calls[1]
@@ -264,9 +258,7 @@ class TestGcodeThumbnail:
             open(cmd[-1], "wb").write(b"jpg")
             return 0, ""
 
-        t = TimelapseTranscoder(
-            logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner
-        )
+        t = TimelapseTranscoder(logger, ffmpeg_path="/usr/bin/ffmpeg", runner=runner)
         assert t.create_gcode_thumbnail(src, thumb) is True
         assert os.path.isfile(thumb)
         assert src in seen["cmd"]
@@ -284,10 +276,7 @@ class TestGcodeThumbnail:
     def test_unavailable_returns_false(self, logger, tmp_path):
         """Without a configured ffmpeg the helper declines."""
         t = TimelapseTranscoder(logger, ffmpeg_path=None)
-        assert (
-            t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg"))
-            is False
-        )
+        assert t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg")) is False
 
     def test_ffmpeg_failure_returns_false(self, logger, tmp_path):
         """A non-zero ffmpeg exit is reported as False (fallback kicks in)."""
@@ -296,10 +285,7 @@ class TestGcodeThumbnail:
             ffmpeg_path="/usr/bin/ffmpeg",
             runner=_writing_runner(rc=1, err="boom"),
         )
-        assert (
-            t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg"))
-            is False
-        )
+        assert t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg")) is False
 
     def test_runner_exception_returns_false(self, logger, tmp_path):
         """An OSError from the runner is swallowed (best-effort thumb)."""
@@ -307,21 +293,14 @@ class TestGcodeThumbnail:
         def boom(_cmd, _to, _cb=None):
             raise OSError("no exec")
 
-        t = TimelapseTranscoder(
-            logger, ffmpeg_path="/usr/bin/ffmpeg", runner=boom
-        )
-        assert (
-            t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg"))
-            is False
-        )
+        t = TimelapseTranscoder(logger, ffmpeg_path="/usr/bin/ffmpeg", runner=boom)
+        assert t.create_gcode_thumbnail("plate.png", str(tmp_path / "t.jpg")) is False
 
 
 class TestTranscodeOsError:
     """transcode() wraps filesystem errors as TranscodeError(io_error)."""
 
-    def test_replace_failure_raises_io_error(
-        self, logger, tmp_path, monkeypatch
-    ):
+    def test_replace_failure_raises_io_error(self, logger, tmp_path, monkeypatch):
         """An OSError moving the finished tmp file cleans up and re-raises."""
         avi = str(tmp_path / "v.avi")
         mp4 = str(tmp_path / "v.mp4")

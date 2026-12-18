@@ -65,9 +65,7 @@ class TestAvailable:
 
     def test_not_available_wrong_connector(self):
         """available() is False when the connector is not Bambu."""
-        p = FakePrinter(
-            FakeConnection(connector="virtual", client=FakeBpmPrinter())
-        )
+        p = FakePrinter(FakeConnection(connector="virtual", client=FakeBpmPrinter()))
         assert connector_led.available(p) is False
 
     def test_not_available_no_connection(self):
@@ -170,9 +168,7 @@ class TestSetChamberLight:
 
     def test_set_error_returns_false(self):
         """A raising setter makes set_chamber_light() return False."""
-        p = FakePrinter(
-            FakeConnection(client=FakeBpmPrinter(raise_on_set=True))
-        )
+        p = FakePrinter(FakeConnection(client=FakeBpmPrinter(raise_on_set=True)))
         assert connector_led.set_chamber_light(p, True) is False
 
 
@@ -189,9 +185,7 @@ class TestCurrentState:
 
     def test_get_error_is_none(self):
         """A raising getter makes current_state() return None."""
-        p = FakePrinter(
-            FakeConnection(client=FakeBpmPrinter(raise_on_get=True))
-        )
+        p = FakePrinter(FakeConnection(client=FakeBpmPrinter(raise_on_get=True)))
         assert connector_led.current_state(p) is None
 
     def test_unavailable_is_none(self):
