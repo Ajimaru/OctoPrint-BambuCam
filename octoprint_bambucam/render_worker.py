@@ -14,13 +14,15 @@ the no-shell argv discipline. ``RenderWorker.run`` is the callable the
 :class:`render_queue.RenderQueue` invokes.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import os
 import shutil
 import time
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import Callable
 
 from . import render_paths, render_presets
 from .gcode_thumb import write_gcode_thumbnail
@@ -46,11 +48,11 @@ class RenderOptions:
     instead of a video frame.
     """
 
-    ffmpeg_path: Optional[str]
-    runner: Optional[Callable] = None
+    ffmpeg_path: str | None
+    runner: Callable | None = None
     timeout: int = TRANSCODE_TIMEOUT
     threads: int = 1
-    gcode_thumb: Optional[str] = None
+    gcode_thumb: str | None = None
 
 
 class RenderWorker:

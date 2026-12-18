@@ -9,7 +9,7 @@ the plugin settings. Best-effort throughout: never raises, never hits the
 network, reports ``available=False`` (→ manual entry) when nothing is trusted.
 """
 
-from typing import Optional
+from __future__ import annotations
 
 CONNECTOR_PLUGIN_ID = "bambu_connector"
 
@@ -32,9 +32,9 @@ class ConnectorInfo:
         self,
         *,
         installed: bool = False,
-        hostname: Optional[str] = None,
-        access_code: Optional[str] = None,
-        serial: Optional[str] = None,
+        hostname: str | None = None,
+        access_code: str | None = None,
+        serial: str | None = None,
     ):
         self.installed = installed
         self.hostname = hostname or None
@@ -58,7 +58,7 @@ class ConnectorInfo:
         }
 
 
-def _first(d: dict, keys) -> Optional[str]:
+def _first(d: dict, keys) -> str | None:
     """Return the first non-empty string value among ``keys`` in ``d``."""
     if not isinstance(d, dict):
         return None

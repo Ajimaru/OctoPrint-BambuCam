@@ -7,12 +7,14 @@ within Pylint's module-line cap. ``TimelapseOpsMixin`` is mixed into
 ``_printer``, ``_ftp_lock``, ``_ftp_busy``, ``_make_ftp``).
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import shutil
 import threading
 import time
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Callable
 
 import flask
 from octoprint.events import Events, eventManager
@@ -38,16 +40,16 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 class TimelapseOpsMixin:
     """Timelapse transfer/convert machinery for ``BambucamPlugin``."""
 
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
-    _printer: "PrinterInterface"
+    _printer: PrinterInterface
     _ftp_lock: threading.Lock
     _ftp_busy: bool
     # OctoPrint base: <basedir>/data/bambucam. Used to locate Bambu Connector's
     # sibling thumbs dir for the optional gcode-preview thumbnail.
-    get_plugin_data_folder: "Callable[[], str]"
+    get_plugin_data_folder: Callable[[], str]
 
     def _make_ftp(self):  # implemented on BambucamPlugin
         raise NotImplementedError
@@ -371,7 +373,7 @@ class TimelapseOpsMixin:
                     self._emit_convert(name, "skipped", batch, reason="bad_name")
                     continue
                 self._convert_one(transcoder, name, avi_path, batch, summary)
-        except Exception:  # noqa: BLE001
+        except Exception:
             self._logger.exception("convert batch failed")
         finally:
             with self._ftp_lock:
@@ -492,7 +494,7 @@ class TimelapseOpsMixin:
         return cleaned[:MAX_PREFIX_LEN] + "_"
 
     @staticmethod
-    def _collision_safe(basefolder, stem, ext) -> Optional[str]:
+    def _collision_safe(basefolder, stem, ext) -> str | None:
         """Return a non-clobbering filename, appending ``-N`` if needed."""
         name = f"{stem}{ext}"
         if not os.path.exists(os.path.join(basefolder, name)):
@@ -542,7 +544,7 @@ class TimelapseOpsMixin:
         plain = self._canonical_local_name(name, with_prefix=False)
         return [prefixed] if prefixed == plain else [prefixed, plain]
 
-    def _local_copy_name(self, name) -> Optional[str]:
+    def _local_copy_name(self, name) -> str | None:
         """The local filename this SD video was copied to, or ``None``.
 
         Prefers the transcoded ``.mp4`` twin (the ``.avi`` is removed after a

@@ -10,10 +10,11 @@ passes an explicit plugin setting, falling back to the binary next to
 OctoPrint's ``webcam.ffmpeg`` when that setting is empty.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import subprocess  # nosec B404 - fixed argv list, no shell; path from settings
-from typing import Optional
 
 PROBE_TIMEOUT = 30
 
@@ -26,7 +27,7 @@ class FfprobeError(Exception):
         self.reason = reason
 
 
-def fallback_ffprobe_path(ffmpeg_path: Optional[str]) -> Optional[str]:
+def fallback_ffprobe_path(ffmpeg_path: str | None) -> str | None:
     """Guess the ffprobe path sitting next to ``ffmpeg_path``.
 
     OctoPrint only stores the ffmpeg binary; ffprobe normally lives in the
@@ -58,7 +59,7 @@ class FfprobeRunner:
         self,
         logger,
         *,
-        ffprobe_path: Optional[str],
+        ffprobe_path: str | None,
         runner=None,
     ):
         self._logger = logger
@@ -118,7 +119,7 @@ class FfprobeRunner:
         return meta
 
     @staticmethod
-    def _file_size(path: str) -> Optional[int]:
+    def _file_size(path: str) -> int | None:
         try:
             return os.path.getsize(path)
         except OSError:
@@ -143,7 +144,7 @@ def _reduce_probe(data: dict) -> dict:
     }
 
 
-def _parse_fps(rate: Optional[str]) -> Optional[float]:
+def _parse_fps(rate: str | None) -> float | None:
     """Parse an ffprobe ``"num/den"`` frame-rate string into a float."""
     if not rate or "/" not in rate:
         return _to_float(rate)
@@ -155,14 +156,14 @@ def _parse_fps(rate: Optional[str]) -> Optional[float]:
     return round(num_f / den_f, 3)
 
 
-def _to_float(value) -> Optional[float]:
+def _to_float(value) -> float | None:
     try:
         return float(value)
     except (TypeError, ValueError):
         return None
 
 
-def _to_int(value) -> Optional[int]:
+def _to_int(value) -> int | None:
     try:
         return int(value)
     except (TypeError, ValueError):

@@ -12,6 +12,8 @@ entry point stays small and the pipeline only spins up when the render feature
 is used.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import os
@@ -20,7 +22,7 @@ import shutil
 import subprocess  # nosec B404 - fixed argv list, no shell; path from settings
 import threading
 import time
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Callable
 
 import flask
 from octoprint.util import RepeatedTimer
@@ -51,8 +53,8 @@ RETENTION_SWEEP_SECONDS = 12 * 3600
 class RawFilesOpsMixin:
     """Render-pipeline API surface for ``BambucamPlugin``."""
 
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
 
@@ -61,18 +63,18 @@ class RawFilesOpsMixin:
     # ``BambucamPlugin``. They are declared as callable-typed attributes (no
     # runtime body) so the type checker sees their signatures without shadowing
     # the real implementations, which the MRO still resolves to.
-    get_plugin_data_folder: "Callable[[], str]"
-    _print_active: "Callable[[], bool]"
-    _fire_movie_done: "Callable[[str], None]"
-    _sanitized_suffix: "Callable[[], str]"
+    get_plugin_data_folder: Callable[[], str]
+    _print_active: Callable[[], bool]
+    _fire_movie_done: Callable[[str], None]
+    _sanitized_suffix: Callable[[], str]
 
     def _init_raw_files(self) -> None:
         """Initialize lazy-pipeline state. Call from the plugin ``__init__``."""
-        self._render_paths_obj: Optional[RenderPaths] = None
-        self._raw_library: Optional[RawLibrary] = None
-        self._render_queue: Optional[RenderQueue] = None
+        self._render_paths_obj: RenderPaths | None = None
+        self._raw_library: RawLibrary | None = None
+        self._render_queue: RenderQueue | None = None
         self._render_lock = threading.Lock()
-        self._retention_timer: Optional[RepeatedTimer] = None
+        self._retention_timer: RepeatedTimer | None = None
 
     # ------------------------------------------------------------------
     # Lazy pipeline construction
@@ -260,7 +262,7 @@ class RawFilesOpsMixin:
         try:
             self._retention_cleanup()
         # a timer tick must never crash
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("retention sweep failed")
 
     def _retention_cleanup(self) -> None:
@@ -339,7 +341,7 @@ class RawFilesOpsMixin:
         )
         return worker.run(job, cancel, progress_cb)
 
-    def _raw_gcode_thumb(self, print_id) -> Optional[str]:
+    def _raw_gcode_thumb(self, print_id) -> str | None:
         """gcode preview PNG for a group, or ``None`` (opt-in / not found).
 
         Only when ``raw_thumb_from_gcode`` is on. A group knows its print-id
@@ -476,7 +478,7 @@ class RawFilesOpsMixin:
                     result.get("reason"),
                 )
         # harvest must survive this hook
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("auto-render failed for %s", print_id)
 
     def handle_cancel_render(self, data) -> flask.Response:

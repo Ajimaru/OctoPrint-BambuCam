@@ -19,10 +19,12 @@ OctoPrint-BambuConnector can supply it); without one we fail fast with
 ``no_serial``.
 """
 
+from __future__ import annotations
+
 import json
 import ssl
 import threading
-from typing import Callable, Optional
+from typing import Callable
 
 import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
@@ -51,7 +53,7 @@ def _ledctrl_payload(on: bool) -> dict:
     }
 
 
-def _light_state_from_report(payload: object) -> Optional[bool]:
+def _light_state_from_report(payload: object) -> bool | None:
     """Extract the ``chamber_light`` on/off state from a report payload.
 
     Bambu reports lights under ``<group>.lights_report``, a list of
@@ -214,20 +216,20 @@ class BambuMqttMonitor:
         hostname: str,
         access_code: str,
         serial: str,
-        on_change: Callable[[Optional[bool]], None],
+        on_change: Callable[[bool | None], None],
     ):
         self._logger = logger
         self._hostname = hostname
         self._access_code = access_code
         self._serial = serial
         self._on_change = on_change
-        self._client: Optional[mqtt.Client] = None
-        self._state: Optional[bool] = None
+        self._client: mqtt.Client | None = None
+        self._state: bool | None = None
         self._lock = threading.Lock()
         self._req_topic = f"device/{serial}/request"
         self._report_topic = f"device/{serial}/report"
 
-    def current_state(self) -> Optional[bool]:
+    def current_state(self) -> bool | None:
         """Return the last known chamber-light state, or ``None`` if unknown."""
         with self._lock:
             return self._state

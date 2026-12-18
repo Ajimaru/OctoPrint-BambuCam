@@ -11,12 +11,17 @@ This module owns *job* state (``queued``/``concat``/``render``/``done``/
 lives in :mod:`raw_library`.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import os
 import threading
 import time
-from typing import Optional
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing_extensions import Self
 
 JOB_QUEUED = "queued"
 JOB_CONCAT = "concat"
@@ -57,7 +62,7 @@ class JobRegistry:
             self._jobs[job["jobid"]] = job
             self._persist()
 
-    def update(self, jobid: str, **fields) -> Optional[dict]:
+    def update(self, jobid: str, **fields) -> dict | None:
         """Merge ``fields`` into a job and persist; return the job or None."""
         with self._lock:
             job = self._jobs.get(jobid)
@@ -73,7 +78,7 @@ class JobRegistry:
             if self._jobs.pop(jobid, None) is not None:
                 self._persist()
 
-    def get(self, jobid: str) -> Optional[dict]:
+    def get(self, jobid: str) -> dict | None:
         """Return a copy of one job by id, or ``None`` if unknown."""
         with self._lock:
             job = self._jobs.get(jobid)
@@ -84,7 +89,7 @@ class JobRegistry:
         with self._lock:
             return [dict(j) for j in self._jobs.values()]
 
-    def active_for_group(self, print_id: str) -> Optional[dict]:
+    def active_for_group(self, print_id: str) -> dict | None:
         """Return an active (queued/running) job for a group, if any."""
         with self._lock:
             for job in self._jobs.values():
@@ -156,7 +161,7 @@ class Lockfile:
         self._stale_after = stale_after
         self._held = False
 
-    def __enter__(self) -> "Lockfile":
+    def __enter__(self) -> Self:
         self.acquire()
         return self
 

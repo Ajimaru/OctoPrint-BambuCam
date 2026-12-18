@@ -217,14 +217,16 @@ class WebcamdManager:
         ctx.verify_mode = ssl.CERT_NONE
 
         try:
-            with socket.create_connection((hostname, 6000), timeout=timeout) as sock:
-                with ctx.wrap_socket(sock, server_hostname=hostname) as tls:
-                    tls.settimeout(timeout)
-                    tls.write(auth_data)
-                    data = tls.recv(16)
-                    if len(data) == 0:
-                        return False, "auth_failed"
-                    return True, "ok"
+            with (
+                socket.create_connection((hostname, 6000), timeout=timeout) as sock,
+                ctx.wrap_socket(sock, server_hostname=hostname) as tls,
+            ):
+                tls.settimeout(timeout)
+                tls.write(auth_data)
+                data = tls.recv(16)
+                if len(data) == 0:
+                    return False, "auth_failed"
+                return True, "ok"
         except socket.timeout:
             return False, "timeout"
         except (ConnectionRefusedError, OSError):

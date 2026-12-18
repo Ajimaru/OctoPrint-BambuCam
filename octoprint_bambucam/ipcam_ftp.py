@@ -8,8 +8,9 @@ swaps the listing directory and adds slot parsing, so the implicit-TLS logic is
 not copy-pasted.
 """
 
+from __future__ import annotations
+
 import re
-from typing import Optional
 
 from .ftp import BambuTimelapseFtp
 
@@ -42,7 +43,7 @@ class BambuIpcamFtp(BambuTimelapseFtp):
         return files
 
 
-def _parse_slot(name: str) -> Optional[int]:
+def _parse_slot(name: str) -> int | None:
     """Parse the ring-buffer slot from an ``ipcam-record.<dt>.<SLOT>.avi`` name.
 
     Returns the slot integer, or ``None`` when the name does not match the

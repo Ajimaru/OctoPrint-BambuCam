@@ -14,6 +14,8 @@ window.
 gate/cancel patterns plus the render paths/library the plugin builds.
 """
 
+from __future__ import annotations
+
 import datetime
 import ftplib  # nosec B402 - error classes only; transfers run over FTPS
 import json
@@ -21,7 +23,7 @@ import logging
 import os
 import shutil
 import threading
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Callable
 
 import flask
 
@@ -54,8 +56,8 @@ class _HarvestCancelled(Exception):
 class IpcamSyncMixin:
     """Harvest a print's ``/ipcam`` chunks on completion."""
 
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
 
@@ -65,14 +67,14 @@ class IpcamSyncMixin:
     # runtime, so the MRO resolves to the concrete implementations. They are
     # declared as callable-typed attributes (no runtime body) so both Pylance
     # and Pylint see their signatures without shadowing the real methods.
-    _render_paths: "Callable[[], RenderPaths]"
-    _auto_render_group: "Callable[[str], None]"
+    _render_paths: Callable[[], RenderPaths]
+    _auto_render_group: Callable[[str], None]
     # ``_pipeline_chunk_progress`` (AutoSyncMixin) mirrors harvest progress to
     # the Raw Files tab's bar. Declared callable-typed for the same MRO reason.
-    _pipeline_chunk_progress: "Callable[[int, int], None]"
+    _pipeline_chunk_progress: Callable[[int, int], None]
     # ``_pipeline_download_progress`` (AutoSyncMixin) mirrors the live
     # download speed of the chunk currently transferring. Same MRO reason.
-    _pipeline_download_progress: "Callable[[int, Optional[int]], None]"
+    _pipeline_download_progress: Callable[[int, int | None], None]
     # ``_manual_harvest_ui`` (AutoSyncMixin) is a context manager that always
     # lowers the UI busy flag when a manual harvest ends. Callable-typed.
     _manual_harvest_ui: Callable
@@ -81,7 +83,7 @@ class IpcamSyncMixin:
     # slow FTPS link. Callable-typed for the same MRO reason as the above.
     _webcam_paused_for_harvest: Callable
     # ``_print_active`` (TimelapseOpsMixin) gates the manual-harvest API.
-    _print_active: "Callable[[], bool]"
+    _print_active: Callable[[], bool]
 
     def _make_ipcam_ftp(self) -> BambuIpcamFtp:  # pragma: no cover - on plugin
         raise NotImplementedError
@@ -89,11 +91,11 @@ class IpcamSyncMixin:
     def _init_ipcam_sync(self) -> None:
         """Initialize ipcam-sync state. Call from the plugin ``__init__``."""
         self._ipcam_lock = threading.Lock()
-        self._ipcam_baseline: Optional[dict] = None
+        self._ipcam_baseline: dict | None = None
         # Cancel event of the harvest currently running (pipeline stage 3 or
         # manual); registered by ``_harvest`` so ``handle_cancel_harvest`` can
         # abort it from the UI. ``None`` while no harvest runs.
-        self._ipcam_cancel: Optional[threading.Event] = None
+        self._ipcam_cancel: threading.Event | None = None
         # Serializes overlapping manual harvests so they queue back-to-back
         # instead of cancelling each other (see ``harvest_now``).
         self._ipcam_harvest_lock = threading.Lock()
@@ -440,7 +442,7 @@ class IpcamSyncMixin:
         threading.Thread(target=_worker, daemon=True).start()
         return {"ok": True}
 
-    def _last_print_job(self) -> Optional[str]:
+    def _last_print_job(self) -> str | None:
         """Most recently recorded print job name (for manual-harvest labels).
 
         ``print_jobs`` maps SD video name -> gcode name; the newest is keyed by
@@ -460,7 +462,7 @@ class IpcamSyncMixin:
         self._plugin_manager.send_plugin_message(self._identifier, msg)
 
 
-def _gcode_name(payload) -> Optional[str]:
+def _gcode_name(payload) -> str | None:
     """Extract the gcode file name from a PrintDone payload."""
     if not isinstance(payload, dict):
         return None

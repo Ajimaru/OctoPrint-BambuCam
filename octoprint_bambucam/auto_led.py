@@ -28,9 +28,11 @@ fallback chain the manual API toggle uses, sharing its busy flag so the two can
 never open two sockets on the printer's fragile broker.
 """
 
+from __future__ import annotations
+
 import logging
 import threading
-from typing import TYPE_CHECKING, Callable, Optional
+from typing import TYPE_CHECKING, Callable
 
 from octoprint.events import Events
 
@@ -60,23 +62,23 @@ _BUSY_MAX_RETRIES = 10
 class AutoLedMixin:
     """Switch the printer light on/off around a print job."""
 
-    _settings: "PluginSettings"
-    _plugin_manager: "PluginManager"
+    _settings: PluginSettings
+    _plugin_manager: PluginManager
     _logger: logging.Logger
     _identifier: str
 
     # Provided by BambucamPlugin / sibling mixins; declared callable-typed so
     # the type checker sees them without shadowing the real implementations.
-    _apply_led: "Callable[[bool], Optional[str]]"
-    _current_led_state: "Callable[[], Optional[bool]]"
-    _print_active: "Callable[[], bool]"
+    _apply_led: Callable[[bool], str | None]
+    _current_led_state: Callable[[], bool | None]
+    _print_active: Callable[[], bool]
     _led_lock: threading.Lock
     _led_busy: bool
 
     def _init_auto_led(self) -> None:
         """Initialize auto-LED state. Call from the plugin ``__init__``."""
         self._auto_led_lock = threading.Lock()
-        self._auto_led_cancel: Optional[threading.Event] = None
+        self._auto_led_cancel: threading.Event | None = None
         # Set by a manual toggle during a print, cleared at PrintStarted: while
         # True the automation keeps its hands off the light.
         self._auto_led_overridden = False
@@ -122,7 +124,7 @@ class AutoLedMixin:
             self._cancel_auto_led()
             self._logger.debug("auto-LED: manual toggle during a print takes precedence")
         # a UI click must never fail because the automation bookkeeping did
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("could not record manual LED toggle")
 
     def _schedule_auto_led(self, on: bool, delay_key) -> None:
@@ -248,5 +250,5 @@ class AutoLedMixin:
                 self._identifier, {"type": "led_state", "on": on}
             )
         # never let a push kill the worker
-        except Exception:  # noqa: BLE001  # pylint: disable=broad-except
+        except Exception:  # pylint: disable=broad-except
             self._logger.exception("could not push auto-LED state")

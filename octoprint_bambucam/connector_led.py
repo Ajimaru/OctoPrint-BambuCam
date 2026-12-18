@@ -19,7 +19,7 @@ means "not available" rather than a crash, so the caller can fall back to the
 standalone MQTT client.
 """
 
-from typing import Optional
+from __future__ import annotations
 
 # BambuConnector marks its connection with ``connector == "bambu"``.
 _BAMBU_CONNECTOR = "bambu"
@@ -129,7 +129,7 @@ def set_chamber_light(printer, on: bool, logger=None) -> bool:
         return False
 
 
-def current_state(printer, logger=None) -> Optional[bool]:
+def current_state(printer, logger=None) -> bool | None:
     """Return the real light state from BambuConnector, or ``None``.
 
     Reads ``bpm.BambuPrinter.light_state`` (a bool). Any missing attribute or

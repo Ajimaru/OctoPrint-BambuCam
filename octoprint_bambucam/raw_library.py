@@ -20,10 +20,11 @@ Group states (one vocabulary, plan §3.3/§3.5):
 ``rendering``/``failed`` are owned by the render queue, not the scan.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import os
-from typing import Optional
 
 from . import render_paths
 from .ffprobe import FfprobeError
@@ -78,7 +79,7 @@ class RawLibrary:
             reverse=True,
         )
 
-    def get(self, print_id: str) -> Optional[dict]:
+    def get(self, print_id: str) -> dict | None:
         """Return one cached group dict, or ``None`` if unknown."""
         return self._groups.get(print_id)
 
@@ -86,7 +87,7 @@ class RawLibrary:
         """Drop a group from the cache (after a discard/cleanup)."""
         self._groups.pop(print_id, None)
 
-    def refresh(self, print_id: str) -> Optional[dict]:
+    def refresh(self, print_id: str) -> dict | None:
         """Re-scan a single group in place (e.g. after a render marked it).
 
         Drops the group from the cache when its directory is gone; returns the
@@ -112,7 +113,7 @@ class RawLibrary:
                 ids.append(entry)
         return ids
 
-    def _build_group(self, print_id: str) -> Optional[dict]:
+    def _build_group(self, print_id: str) -> dict | None:
         group_dir = self._paths.group_dir(print_id)
         if group_dir is None:
             return None
@@ -153,7 +154,7 @@ class RawLibrary:
             "rendered_output": (marker or {}).get("output"),
         }
 
-    def _read_rendered_marker(self, print_id: str) -> Optional[dict]:
+    def _read_rendered_marker(self, print_id: str) -> dict | None:
         """Read ``rendered.json``; ``None`` when missing/invalid."""
         marker = self._paths.rendered_marker(print_id)
         if marker is None or not os.path.isfile(marker):
@@ -165,7 +166,7 @@ class RawLibrary:
             return None
         return data if isinstance(data, dict) else None
 
-    def _read_order(self, print_id: str) -> Optional[list]:
+    def _read_order(self, print_id: str) -> list | None:
         """Read and validate ``order.json``; ``None`` when missing/invalid."""
         order_file = self._paths.order_file(print_id)
         if order_file is None or not os.path.isfile(order_file):
@@ -180,7 +181,7 @@ class RawLibrary:
             return None
         return data
 
-    def _resolve_chunks(self, group_dir: str, order: Optional[list]) -> list:
+    def _resolve_chunks(self, group_dir: str, order: list | None) -> list:
         """Build the per-chunk list, ordered by ``order.json`` when present.
 
         Falls back to a plain directory listing (sorted) when ``order.json`` is
@@ -271,7 +272,7 @@ class RawLibrary:
             meta["duration"] = round(total_duration, 3)
         return meta
 
-    def _probe_chunk(self, group_dir: str, name: str) -> Optional[dict]:
+    def _probe_chunk(self, group_dir: str, name: str) -> dict | None:
         path = os.path.join(group_dir, name)
         try:
             return self._probe.probe(path)
@@ -328,7 +329,7 @@ def _partial_chunks(group_dir: str) -> list:
     return chunks
 
 
-def _safe_size(path: str) -> Optional[int]:
+def _safe_size(path: str) -> int | None:
     try:
         return os.path.getsize(path)
     except OSError:

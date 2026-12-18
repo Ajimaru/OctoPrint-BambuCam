@@ -10,9 +10,10 @@ every derived path stays inside its base (realpath containment), reusing the
 ``paths.sanitize_filename`` rules for the print-id and chunk names.
 """
 
+from __future__ import annotations
+
 import os
 import re
-from typing import Optional
 
 from .paths import FALLBACK_PRINT_STEM, MAX_COLLISION, sanitize_filename
 
@@ -30,7 +31,7 @@ RENDERED_MARKER_FILENAME = "rendered.json"
 _PRINT_ID_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}__[\w.-]+$")
 
 
-def build_print_id(when: str, gcode_name: Optional[str]) -> str:
+def build_print_id(when: str, gcode_name: str | None) -> str:
     """Build a ``<YYYY-MM-DD_HHMM>__<gcode-stem>`` print-id (plan §Opt. 5).
 
     ``when`` is the real PrintDone wall-clock time as ``"YYYY-MM-DD HH:MM"``
@@ -52,7 +53,7 @@ def _date_token(when: str) -> str:
     return f"{match.group(1)}_{match.group(2)}{match.group(3)}"
 
 
-def _gcode_stem(gcode_name: Optional[str]) -> str:
+def _gcode_stem(gcode_name: str | None) -> str:
     """Sanitized stem of a gcode file name, or the safe fallback.
 
     ``sanitize_filename`` keeps characters that are filesystem-safe but not in
@@ -142,7 +143,7 @@ class RenderPaths:
         ):
             os.makedirs(path, exist_ok=True)
 
-    def group_dir(self, print_id: str) -> Optional[str]:
+    def group_dir(self, print_id: str) -> str | None:
         """Absolute, contained ``raw/chunks/<print-id>/`` path, or ``None``.
 
         Returns ``None`` when ``print_id`` is not a valid print-id or escapes
@@ -155,21 +156,21 @@ class RenderPaths:
             return None
         return path
 
-    def order_file(self, print_id: str) -> Optional[str]:
+    def order_file(self, print_id: str) -> str | None:
         """``order.json`` path for a group, or ``None`` when contained fails."""
         group = self.group_dir(print_id)
         if group is None:
             return None
         return os.path.join(group, ORDER_FILENAME)
 
-    def rendered_marker(self, print_id: str) -> Optional[str]:
+    def rendered_marker(self, print_id: str) -> str | None:
         """``rendered.json`` marker path for a group, or ``None``."""
         group = self.group_dir(print_id)
         if group is None:
             return None
         return os.path.join(group, RENDERED_MARKER_FILENAME)
 
-    def thumb_file(self, print_id: str) -> Optional[str]:
+    def thumb_file(self, print_id: str) -> str | None:
         """Contained ``thumbs/<print-id>.jpg`` path, or ``None``."""
         if not is_valid_print_id(print_id):
             return None
@@ -178,7 +179,7 @@ class RenderPaths:
             return None
         return path
 
-    def chunk_path(self, print_id: str, chunk_name: str) -> Optional[str]:
+    def chunk_path(self, print_id: str, chunk_name: str) -> str | None:
         """Contained path to a chunk file inside a group, or ``None``.
 
         ``chunk_name`` is rejected if it contains a path separator or escapes
@@ -204,7 +205,7 @@ def is_contained(dest: str, basefolder: str) -> bool:
     return real == base or real.startswith(base + os.sep)
 
 
-def collision_safe(basefolder: str, stem: str, ext: str) -> Optional[str]:
+def collision_safe(basefolder: str, stem: str, ext: str) -> str | None:
     """Return a non-clobbering filename, appending ``-N`` (cap reused).
 
     Mirrors ``timelapse_ops._collision_safe`` so the render output lands in
