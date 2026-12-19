@@ -33,6 +33,12 @@ pip install pytest pytest-cov pre-commit
 pre-commit install
 ```
 
+Python lines are limited to 90 characters, comments, docstrings and strings included
+(`ruff.toml`, `.flake8` and `.editorconfig` agree). The `ruff-check` hook and CI reject
+longer lines, and `ruff format` does not wrap comments or strings, so break those by hand:
+long strings by implicit concatenation, long dict values in parentheses. `# noqa: E501` is
+only for what cannot be broken, such as URLs, long regexes or hex test data.
+
 ### Run the tests
 
 ```bash
