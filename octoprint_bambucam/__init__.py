@@ -147,6 +147,7 @@ class BambucamPlugin(
         self._init_auto_led()
 
     def initialize(self):
+        """Create the webcamd manager with its state callback and HTTP logger."""
         self._manager = WebcamdManager(
             self._logger,
             on_state_change=self._on_daemon_state,
@@ -174,6 +175,10 @@ class BambucamPlugin(
         return logger
 
     def on_after_startup(self):
+        """Start the render pipeline and, if enabled and configured, the webcamd daemon.
+
+        Render pipeline failures are logged and never block the daemon start.
+        """
         # The render pipeline is independent of the webcamd daemon: recover
         # interrupted render jobs and start the retention sweep even when the
         # camera itself is disabled or unconfigured. It must never block the
@@ -198,6 +203,7 @@ class BambucamPlugin(
             self._logger.error("could not start webcamd: %s", error)
 
     def on_shutdown(self):
+        """Stop the render pipeline, LED monitor and timers, then the webcamd daemon."""
         self.stop_render_pipeline()
         self._stop_led_monitor()
         self._cancel_auto_led()
@@ -246,6 +252,7 @@ class BambucamPlugin(
         self.on_auto_led_event(event, payload)
 
     def get_settings_defaults(self):
+        """Return the default plugin settings."""
         return {
             "enabled": True,
             "config_source": "manual",
@@ -330,6 +337,7 @@ class BambucamPlugin(
         }
 
     def get_settings_restricted_paths(self):
+        """Restrict the printer access code to admins."""
         return {"admin": [["access_code"]]}
 
     # Settings keys that were dropped from the defaults but stay in an
@@ -340,6 +348,7 @@ class BambucamPlugin(
     _OBSOLETE_SETTINGS = ("use_lockfiles", "recover_on_startup")
 
     def get_settings_version(self):
+        """Return the current settings schema version."""
         return 1
 
     def on_settings_migrate(self, target, current):
@@ -357,6 +366,11 @@ class BambucamPlugin(
             self._logger.info("settings: removed obsolete key %r", key)
 
     def on_settings_save(self, data):
+        """Save the settings and restart or stop webcamd when daemon settings changed.
+
+        Returns:
+            The settings diff returned by OctoPrint's ``SettingsPlugin``.
+        """
         old = {key: self._settings.get([key]) for key in DAEMON_SETTINGS}
         result = octoprint.plugin.SettingsPlugin.on_settings_save(self, data)
         new = {key: self._settings.get([key]) for key in DAEMON_SETTINGS}
@@ -377,9 +391,11 @@ class BambucamPlugin(
         return result
 
     def is_template_autoescaped(self) -> bool:
+        """Enable autoescaping for the plugin's templates."""
         return True
 
     def get_template_configs(self):
+        """Register the plugin's templates."""
         return [
             {
                 "type": "settings",
@@ -407,12 +423,14 @@ class BambucamPlugin(
         ]
 
     def get_assets(self):
+        """Return the plugin's JavaScript and CSS assets."""
         return {
             "js": ["js/BambuCam.js"],
             "css": ["css/BambuCam.css"],
         }
 
     def get_webcam_configurations(self):
+        """Describe the BambuCam webcam (stream and snapshot URLs) for OctoPrint."""
         snapshot_url = self._loopback_url("snapshot")
         return [
             Webcam(
@@ -433,6 +451,15 @@ class BambucamPlugin(
         ]
 
     def take_webcam_snapshot(self, webcamName):
+        """Yield a JPEG snapshot fetched from the local webcamd daemon.
+
+        Args:
+            webcamName: Name of the requested webcam (only one is provided).
+
+        Raises:
+            WebcamNotAbleToTakeSnapshotException: The daemon is not running or the
+                snapshot URL is not a local HTTP URL.
+        """
         if self._manager is None or not self._manager.is_running():
             raise WebcamNotAbleToTakeSnapshotException(self._webcam_name)
         url = self._loopback_url("snapshot")
@@ -445,6 +472,7 @@ class BambucamPlugin(
             yield response.read()
 
     def get_api_commands(self) -> dict:
+        """Return the simple API commands and their required parameters."""
         return {
             "restart": [],
             "test_connection": ["hostname", "access_code"],
@@ -479,9 +507,15 @@ class BambucamPlugin(
         }
 
     def is_api_protected(self) -> bool:
+        """Restrict the simple API to logged-in users."""
         return True
 
     def on_api_get(self, request) -> flask.Response:
+        """Serve thumbnails or the daemon status; requires the settings permission.
+
+        Query parameters ``raw_thumb`` and ``thumb`` return a thumbnail image;
+        without them the current status is returned as JSON.
+        """
         if not Permissions.SETTINGS.can():
             flask.abort(403)
         raw_thumb = request.args.get("raw_thumb")
@@ -615,6 +649,7 @@ class BambucamPlugin(
     }
 
     def on_api_command(self, command, data) -> flask.Response | None:
+        """Dispatch a simple API command, checking non-admin commands first."""
         response = self._dispatch_non_admin_command(command, data)
         if response is not None:
             return response
