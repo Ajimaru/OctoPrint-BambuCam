@@ -1,14 +1,13 @@
 """Auto-download a print's ``/ipcam`` chunks when it finishes (plan §3.2).
 
-When ``auto_download_ipcam`` is on, ``AutoSyncMixin`` has ``/ipcam`` listed as a
-baseline shortly after ``PrintStarted`` and ``PrintDone`` (after the ring-buffer delay) diffs it to find this
-print's new/grown chunks, then downloads them raw into
-``raw/chunks/<print-id>/`` with an ``order.json`` (concat order + per-chunk
-``included`` default). No concat/render happens here — the user triggers that in
-the Raw Files tab, or ``auto_render_new_groups`` queues it automatically after
-a complete download. A partial/failed download leaves the group ``incomplete``
-and pushes a toast so the user can re-harvest inside the ~24 h ring-buffer
-window.
+When ``auto_download_ipcam`` is on, ``AutoSyncMixin`` has ``/ipcam`` listed as a baseline
+shortly after ``PrintStarted`` and ``PrintDone`` (after the ring-buffer delay) diffs it to
+find this print's new/grown chunks, then downloads them raw into
+``raw/chunks/<print-id>/`` with an ``order.json`` (concat order + per-chunk ``included``
+default). No concat/render happens here — the user triggers that in the Raw Files tab, or
+``auto_render_new_groups`` queues it automatically after a complete download. A
+partial/failed download leaves the group ``incomplete`` and pushes a toast so the user can
+re-harvest inside the ~24 h ring-buffer window.
 
 ``IpcamSyncMixin`` is mixed into ``BambucamPlugin`` and reuses the autosync
 gate/cancel patterns plus the render paths/library the plugin builds.

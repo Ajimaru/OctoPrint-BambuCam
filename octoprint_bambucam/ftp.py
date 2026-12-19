@@ -47,7 +47,7 @@ class FtpError(Exception):
         self.reason = reason
 
 
-class ImplicitFTP_TLS(ftplib.FTP_TLS):  # pylint: disable=invalid-name  # mirror stdlib casing
+class ImplicitFTP_TLS(ftplib.FTP_TLS):  # pylint: disable=invalid-name  # mirror stdlib casing  # noqa: E501
     """``FTP_TLS`` variant for Bambu printers.
 
     Adds implicit TLS on the control socket and control->data TLS session
