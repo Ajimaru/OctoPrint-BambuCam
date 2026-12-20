@@ -375,6 +375,27 @@ class TestGetTemplateConfigs:
         assert len(tabs) == 1
         assert tabs[0]["name"] == "BambuCam"
 
+    def test_raw_thumb_is_only_requested_once_it_exists(self):
+        """The raw preview image gets its URL only when the group has a thumb.
+
+        Thumbs are made in the background after a scan; a hidden ``<img>`` still
+        loads its ``src``, which asked for every new group's thumb too early and
+        got a 404.
+        """
+        import os
+
+        import octoprint_bambucam
+
+        template = os.path.join(
+            os.path.dirname(octoprint_bambucam.__file__),
+            "templates",
+            "bambucam_raw.jinja2",
+        )
+        with open(template, encoding="utf-8") as fh:
+            html = fh.read()
+        assert "attr: { src: hasThumb() ? thumbUrl : null }" in html
+        assert "attr: { src: thumbUrl }" not in html
+
     def test_settings_template(self, plugin):
         """'settings', 'webcam' and 'tab' template types are advertised."""
         types_ = [c["type"] for c in plugin.get_template_configs()]
