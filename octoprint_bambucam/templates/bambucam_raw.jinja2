@@ -77,7 +77,7 @@
         <tr>
             <td class="bambucam_col_thumb">
                 <img class="bambucam_thumb"
-                     data-bind="attr: { src: thumbUrl }, visible: hasThumb, click: $root.showThumbnail"
+                     data-bind="attr: { src: hasThumb() ? thumbUrl : null }, visible: hasThumb, click: $root.showThumbnail"
                      alt="{{ _('Preview') }}" />
                 <span class="bambucam_thumb_none"
                       data-bind="visible: !hasThumb()"><i class="fas fa-film"></i></span>
