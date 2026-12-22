@@ -436,14 +436,14 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Default preset") }}{{ help(_("Encode profile preselected for a render. Fast 720p: 1280 px, 5×, smallest/quickest (Pi default). Medium 1080p: 1920 px, 2×, balanced. Quality 1080p: 1920 px, real-time, best but slow. Original: full res, archival, slowest.")) }}
+                    {{ _("Default preset") }}{{ help(_("Encode profile preselected for a render. Fast 720p: 5× speed, smallest and quickest (default). Medium 1080p: 2× speed. Quality 1080p: recorded speed, larger file. Original: recorded speed and size, largest file. A smaller recording is never enlarged.")) }}
                 </label>
                 <div class="controls">
                     <select data-bind="value: settings.plugins.bambucam.default_preset">
                         <option value="fast_720p">{{ _("Fast 720p") }}</option>
                         <option value="medium_1080p">{{ _("Medium 1080p") }}</option>
                         <option value="quality_1080p">{{ _("Quality 1080p") }}</option>
-                        <option value="original">{{ _("Original (archive, slow)") }}</option>
+                        <option value="original">{{ _("Original") }}</option>
                     </select>
                 </div>
             </div>
@@ -470,7 +470,7 @@
             </div>
             <div class="control-group">
                 <label class="control-label">
-                    {{ _("Render timeout (s)") }}{{ help(_("A render that runs longer than this is aborted and marked failed. 0 = default (1800 s / 30 min). Raise for the Original preset on slow hardware.")) }}
+                    {{ _("Render timeout (s)") }}{{ help(_("A render that runs longer than this is aborted and marked failed. 0 = no limit. A render that makes no progress for 10 minutes is always aborted.")) }}
                 </label>
                 <div class="controls">
                     <input type="number"

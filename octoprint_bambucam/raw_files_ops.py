@@ -40,7 +40,7 @@ from .render_paths import RenderPaths, is_contained, is_valid_print_id
 from .render_queue import RenderQueue
 from .render_registry import JobRegistry
 from .render_worker import RenderOptions, RenderWorker
-from .transcode import TRANSCODE_TIMEOUT
+from .transcode import NO_TIME_LIMIT
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from octoprint.plugin import PluginSettings
@@ -335,7 +335,7 @@ class RawFilesOpsMixin:
             options=RenderOptions(
                 ffmpeg_path=self._ffmpeg_path(),
                 threads=self._ffmpeg_threads(),
-                timeout=(self._settings.get_int(["render_timeout"]) or TRANSCODE_TIMEOUT),
+                timeout=(self._settings.get_int(["render_timeout"]) or NO_TIME_LIMIT),
                 gcode_thumb=self._raw_gcode_thumb(job.get("print_id")),
             ),
         )
@@ -387,6 +387,7 @@ class RawFilesOpsMixin:
             "type": "render_job",
             "jobid": job.get("jobid"),
             "print_id": job.get("print_id"),
+            "preset": job.get("preset"),
             "state": state,
             "percent": job.get("percent", 0),
         }

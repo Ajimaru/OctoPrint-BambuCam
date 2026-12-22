@@ -136,6 +136,29 @@ class TestRun:
         i = render_cmd.index("-threads")
         assert render_cmd[i + 1] == "3"
 
+    def test_progress_counts_the_speed(self, logger, paths, timelapse_dir):
+        """A sped-up clip is shorter than its recording but still ends at 100 %."""
+        pid = "2026-06-23_1432__gearbox"
+        _group(paths, pid, ["a.avi"])
+
+        def runner(cmd, _timeout, progress_cb=None, _cancel=None):
+            with open(cmd[-1], "wb") as fh:
+                fh.write(b"v")
+            for pct in (0, 25, 50) if progress_cb else ():
+                progress_cb(pct)
+            return 0, ""
+
+        worker = _make_worker(logger, paths, timelapse_dir, runner=runner)
+        job = {
+            "jobid": "j",
+            "print_id": pid,
+            "preset": "medium_1080p",
+            "chunks": ["a.avi"],
+        }
+        seen = []
+        worker.run(job, threading.Event(), lambda phase, pct: seen.append((phase, pct)))
+        assert seen == [("render", 0), ("render", 50), ("render", 100)]
+
     def test_single_chunk_skips_concat(self, logger, paths, timelapse_dir):
         """A single chunk renders directly without a concat step."""
         pid = "2026-06-23_1432__gearbox"

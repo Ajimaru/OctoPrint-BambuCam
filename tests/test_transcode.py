@@ -2,9 +2,13 @@
 
 # pylint: disable=protected-access,redefined-outer-name,too-few-public-methods
 
+import itertools
 import logging
 import os
 import stat
+import sys
+import threading
+import time
 
 import pytest
 
@@ -321,6 +325,35 @@ class TestTranscodeOsError:
         assert not os.path.exists(mp4 + ".part")
 
 
+# A process that runs for a long time without any output.
+_SILENT = [sys.executable, "-c", "import time; time.sleep(30)"]
+
+
+def _patch_run(monkeypatch, positions, step):
+    """Fake an ffmpeg at the given clip seconds, with ``step`` seconds in between."""
+
+    class FakeProc:
+        """Fake Popen that records whether it was killed."""
+
+        stderr = _fake_stream("".join(f"time=00:00:{sec:02d}.00\r" for sec in positions))
+        returncode = 0
+        killed = False
+
+        def kill(self):
+            """Record that the process was killed."""
+            self.killed = True
+
+        def wait(self):
+            """Return the process exit code."""
+            return self.returncode
+
+    proc = FakeProc()
+    clock = itertools.count(0, step)
+    monkeypatch.setattr(tc.subprocess, "Popen", lambda *a, **k: proc)
+    monkeypatch.setattr(tc.time, "monotonic", lambda: next(clock))
+    return proc
+
+
 class TestProgressParsing:
     """Tests for ffmpeg stderr progress parsing in _run_command."""
 
@@ -348,7 +381,7 @@ class TestProgressParsing:
 
         monkeypatch.setattr(tc.subprocess, "Popen", lambda *a, **k: FakeProc())
         seen = []
-        rc, _tail = tc._run_command(["ffmpeg"], 1800, seen.append)
+        rc, _tail = tc._run_command(["ffmpeg"], tc.NO_TIME_LIMIT, seen.append)
         assert rc == 0
         assert seen == [0, 50, 100]
 
@@ -374,7 +407,7 @@ class TestProgressParsing:
 
         monkeypatch.setattr(tc.subprocess, "Popen", boom)
         with pytest.raises(TranscodeError) as exc:
-            tc._run_command(["ffmpeg"], 1800)
+            tc._run_command(["ffmpeg"], tc.NO_TIME_LIMIT)
         assert exc.value.reason == "ffmpeg_failed"
 
     def test_runner_cancel_kills(self, monkeypatch):
@@ -406,37 +439,52 @@ class TestProgressParsing:
         proc = FakeProc()
         monkeypatch.setattr(tc.subprocess, "Popen", lambda *a, **k: proc)
         cancel = threading.Event()
-        cancel.set()  # already cancelled → killed on the first stderr line
-        rc, _tail = tc._run_command(["ffmpeg"], 1800, None, cancel)
+        cancel.set()  # already cancelled → killed at once
+        rc, _tail = tc._run_command(["ffmpeg"], tc.NO_TIME_LIMIT, None, cancel)
         assert proc.killed
         assert rc == -9
 
-    def test_runner_timeout_kills(self, monkeypatch):
-        """Exceeding the timeout kills the process and raises timeout."""
-
-        class FakeProc:
-            """Fake Popen that records whether it was killed."""
-
-            stderr = _fake_stream("frame=1 time=00:00:01.00\r" * 1000)
-            returncode = 0
-
-            def __init__(self):
-                self.killed = False
-
-            def kill(self):
-                """Record that the process was killed."""
-                self.killed = True
-
-            def wait(self):
-                """Return the process exit code."""
-                return 0
-
-        proc = FakeProc()
-        monkeypatch.setattr(tc.subprocess, "Popen", lambda *a, **k: proc)
-
-        clock = iter([0.0] + [10**9] * 100)
-        monkeypatch.setattr(tc.time, "monotonic", lambda: next(clock))
+    def test_runner_time_limit_kills(self, monkeypatch):
+        """A working ffmpeg is stopped once it runs longer than the given limit."""
+        proc = _patch_run(monkeypatch, range(20), step=100)
         with pytest.raises(TranscodeError) as exc:
-            tc._run_command(["ffmpeg"], 1)
+            tc._run_command(["ffmpeg"], 250)
         assert exc.value.reason == "timeout"
+        assert "time limit" in str(exc.value)
         assert proc.killed
+
+    def test_runner_lets_a_slow_ffmpeg_finish(self, monkeypatch):
+        """Without a limit the total time does not matter while ffmpeg advances."""
+        proc = _patch_run(monkeypatch, range(20), step=tc.STALL_SECONDS - 1)
+        rc, _tail = tc._run_command(["ffmpeg"], tc.NO_TIME_LIMIT)
+        assert rc == 0
+        assert not proc.killed
+
+    def test_runner_stops_without_progress(self, monkeypatch):
+        """Output that stays at the same time is no progress."""
+        proc = _patch_run(monkeypatch, [1] * 20, step=tc.STALL_SECONDS // 3)
+        with pytest.raises(TranscodeError) as exc:
+            tc._run_command(["ffmpeg"], tc.NO_TIME_LIMIT)
+        assert exc.value.reason == "timeout"
+        assert "no progress" in str(exc.value)
+        assert proc.killed
+
+    def test_runner_stops_a_silent_process(self, monkeypatch):
+        """A process that prints nothing at all is stopped too."""
+        monkeypatch.setattr(tc, "STALL_SECONDS", 0.2)
+        monkeypatch.setattr(tc, "_POLL_SECONDS", 0.05)
+        started = time.monotonic()
+        with pytest.raises(TranscodeError) as exc:
+            tc._run_command(_SILENT, tc.NO_TIME_LIMIT)
+        assert exc.value.reason == "timeout"
+        assert time.monotonic() - started < 10
+
+    def test_runner_cancels_a_silent_process(self, monkeypatch):
+        """Cancel does not wait for the next line of output."""
+        monkeypatch.setattr(tc, "_POLL_SECONDS", 0.05)
+        cancel = threading.Event()
+        threading.Timer(0.2, cancel.set).start()
+        started = time.monotonic()
+        rc, _tail = tc._run_command(_SILENT, tc.NO_TIME_LIMIT, None, cancel)
+        assert rc != 0
+        assert time.monotonic() - started < 10

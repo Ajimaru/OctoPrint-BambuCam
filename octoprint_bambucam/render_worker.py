@@ -2,7 +2,7 @@
 
 A render job runs in two ffmpeg steps (plan §3.4): a lossless concat of the
 selected chunks (``-c copy`` — every MJPEG frame is a keyframe) followed by an
-H.264 re-encode with the chosen preset's scale/speed/crf. The output is written
+H.264 re-encode with the chosen preset's height/speed/crf. The output is written
 to a ``work/`` temp and atomically moved into OctoPrint's timelapse folder, then
 ``MovieDone`` is fired so the native tab refreshes. On success the raw chunk
 group is kept and stamped with a ``rendered.json`` marker so the Raw Files tab
@@ -26,7 +26,7 @@ from typing import Callable
 
 from . import render_paths, render_presets
 from .gcode_thumb import write_gcode_thumbnail
-from .transcode import TRANSCODE_TIMEOUT, TranscodeError, _run_command
+from .transcode import NO_TIME_LIMIT, TranscodeError, _run_command
 
 
 class RenderError(Exception):
@@ -50,7 +50,7 @@ class RenderOptions:
 
     ffmpeg_path: str | None
     runner: Callable | None = None
-    timeout: int = TRANSCODE_TIMEOUT
+    timeout: int = NO_TIME_LIMIT
     threads: int = 1
     gcode_thumb: str | None = None
 
@@ -190,7 +190,7 @@ class RenderWorker:
             "-c:v",
             "libx264",
             "-preset",
-            preset["x264_preset"],
+            render_presets.X264_PRESET,
             "-crf",
             str(preset["crf"]),
             "-threads",
@@ -202,7 +202,8 @@ class RenderWorker:
         ]
 
         def _on_pct(pct: int) -> None:
-            progress_cb("render", pct)
+            # ffmpeg counts the clip's time, which the speed makes shorter.
+            progress_cb("render", min(100, pct * preset["speed"]))
 
         self._exec(cmd, cancel, progress_cb=_on_pct)
         if not os.path.isfile(tmp_mp4) or os.path.getsize(tmp_mp4) == 0:

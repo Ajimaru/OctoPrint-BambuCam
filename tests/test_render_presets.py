@@ -9,7 +9,7 @@ class TestPresets:
     def test_get_preset_known(self):
         """A known preset name returns its dict."""
         preset = render_presets.get_preset("medium_1080p")
-        assert preset["scale"] == 1920
+        assert preset["height"] == 1080
         assert preset["crf"] == 23
 
     def test_get_preset_default_fallback(self):
@@ -27,14 +27,22 @@ class TestPresets:
             "original",
         ]
 
-    def test_build_vf_speed_and_scale(self):
-        """The vf string encodes setpts (1/N) and scale."""
+    def test_build_vf_drops_pictures_before_scaling(self):
+        """Only every Nth picture is kept, and only those are scaled."""
         vf = render_presets.build_vf(render_presets.get_preset("fast_720p"))
-        assert "setpts=0.2*PTS" in vf
-        assert "scale=1280:-2" in vf
+        assert vf == "select='not(mod(n,5))',setpts=PTS/5,scale=-2:'min(720,ih)'"
 
-    def test_build_vf_original_one_x(self):
-        """The original preset plays at 1× (setpts=1.0)."""
-        vf = render_presets.build_vf(render_presets.get_preset("original"))
-        assert "setpts=1.0*PTS" in vf
-        assert "scale=1680:-2" in vf
+    def test_build_vf_recorded_speed_keeps_every_picture(self):
+        """A 1× preset only limits the height, and never enlarges."""
+        vf = render_presets.build_vf(render_presets.get_preset("quality_1080p"))
+        assert vf == "scale=-2:'min(1080,ih)'"
+
+    def test_build_vf_original_changes_nothing(self):
+        """The archive preset keeps the recorded size and speed."""
+        assert render_presets.build_vf(render_presets.get_preset("original")) == "null"
+
+    def test_speeds_are_whole(self):
+        """Dropping all but every Nth picture needs a whole N."""
+        for preset in render_presets.PRESETS.values():
+            assert isinstance(preset["speed"], int)
+            assert preset["speed"] >= 1

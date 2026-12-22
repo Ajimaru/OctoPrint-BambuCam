@@ -8,12 +8,19 @@ original is untouched). Reuses OctoPrint's own webcam ffmpeg config.
 from __future__ import annotations
 
 import os
+import queue
 import re
 import subprocess  # nosec B404 - fixed argv list, no shell; path from OctoPrint
+import threading
 import time
 from typing import Callable
 
-TRANSCODE_TIMEOUT = 1800  # 30 min — large timelapses re-encode slowly on a Pi
+# Long recordings take long to encode, so the total time is not limited.
+NO_TIME_LIMIT = 0
+# Seconds without progress after which ffmpeg counts as stuck and is stopped.
+STALL_SECONDS = 600
+# How often a silent ffmpeg is checked, in seconds.
+_POLL_SECONDS = 1.0
 
 _DURATION_RE = re.compile(r"Duration: (\d{2}):(\d{2}):(\d{2})\.(\d{2})")
 _TIME_RE = re.compile(r"time=(\d{2}):(\d{2}):(\d{2})\.(\d{2})")
@@ -160,7 +167,7 @@ class TimelapseTranscoder:
             thumb_path,
         ]
         try:
-            rc, _err = self._runner(cmd, TRANSCODE_TIMEOUT, None)
+            rc, _err = self._runner(cmd, NO_TIME_LIMIT, None)
             if rc == 0 and os.path.exists(thumb_path):
                 return True
             # Some very short/odd clips fail the end-seek; retry from the start.
@@ -175,7 +182,7 @@ class TimelapseTranscoder:
                 "-y",
                 thumb_path,
             ]
-            rc, _err = self._runner(cmd_start, TRANSCODE_TIMEOUT, None)
+            rc, _err = self._runner(cmd_start, NO_TIME_LIMIT, None)
             return rc == 0 and os.path.exists(thumb_path)
         except (TranscodeError, OSError, ValueError):
             self._logger.warning("thumbnail generation failed for %s", mp4_path)
@@ -204,7 +211,7 @@ class TimelapseTranscoder:
             thumb_path,
         ]
         try:
-            rc, _err = self._runner(cmd, TRANSCODE_TIMEOUT, None)
+            rc, _err = self._runner(cmd, NO_TIME_LIMIT, None)
             return rc == 0 and os.path.isfile(thumb_path)
         except (TranscodeError, OSError, ValueError):
             self._logger.warning("gcode thumbnail failed for %s", src_png)
@@ -212,7 +219,7 @@ class TimelapseTranscoder:
 
     def _exec(self, cmd: list[str], *, progress_cb=None) -> None:
         self._logger.debug("ffmpeg cmd: %s", " ".join(cmd))
-        rc, err = self._runner(cmd, TRANSCODE_TIMEOUT, progress_cb)
+        rc, err = self._runner(cmd, NO_TIME_LIMIT, progress_cb)
         if rc != 0:
             tail = (err or "").strip().splitlines()[-1:] or [""]
             raise TranscodeError("ffmpeg_failed", tail[0])
@@ -234,10 +241,14 @@ def _run_command(cmd: list[str], timeout: int, progress_cb=None, cancel=None):
     stderr lines so a failure message can be surfaced without buffering all of
     ffmpeg's noisy output.
 
-    When a ``cancel`` :class:`threading.Event` is supplied it is polled on every
-    stderr line and the process is killed promptly once it is set, so a
-    long-running encode can be aborted mid-flight (the render queue's Cancel
-    button) instead of only being noticed after ffmpeg finishes.
+    ffmpeg is stopped when it makes no progress for ``STALL_SECONDS``, and with a
+    ``timeout`` above 0 also when the whole run takes longer than that; both raise
+    :class:`TranscodeError` with the reason ``timeout``.
+
+    When a ``cancel`` :class:`threading.Event` is supplied the process is killed
+    promptly once it is set, so a long-running encode can be aborted mid-flight
+    (the render queue's Cancel button) instead of only being noticed after ffmpeg
+    finishes.
     """
     if not cmd or not all(isinstance(arg, str) for arg in cmd):
         raise TranscodeError("ffmpeg_failed", "invalid ffmpeg command")
@@ -256,48 +267,83 @@ def _run_command(cmd: list[str], timeout: int, progress_cb=None, cancel=None):
     except OSError as exc:
         raise TranscodeError("ffmpeg_failed", str(exc)) from exc
 
-    deadline = time.monotonic() + timeout
     duration = 0.0
+    position = -1.0
     last_pct = -1
     tail: list[str] = []
     if proc.stderr is None:  # pragma: no cover - stderr=PIPE always gives one
         proc.kill()
         proc.wait()
         raise TranscodeError("ffmpeg_failed", "no stderr stream from ffmpeg")
-    for line in _iter_ffmpeg_lines(proc.stderr):
+    lines: queue.Queue = queue.Queue()
+    threading.Thread(
+        target=_read_lines,
+        args=(proc.stderr, lines),
+        name="bambucam-ffmpeg-output",
+        daemon=True,
+    ).start()
+    started = moved = time.monotonic()
+    while True:
+        try:
+            line = lines.get(timeout=_POLL_SECONDS)
+        except queue.Empty:
+            line = ""
+        if line is None:
+            break
         if cancel is not None and cancel.is_set():
             proc.kill()
             proc.wait()
             return proc.returncode, "\n".join(tail)
-        tail.append(line)
-        del tail[:-20]
+        now = time.monotonic()
+        if line:
+            tail.append(line)
+            del tail[:-20]
         if duration == 0.0:
             m = _DURATION_RE.search(line)
             if m:
                 duration = _hms_to_seconds(*m.groups())
-        if progress_cb is not None and duration > 0:
-            m = _TIME_RE.search(line)
-            if m:
-                cur = _hms_to_seconds(*m.groups())
+        m = _TIME_RE.search(line)
+        if m:
+            cur = _hms_to_seconds(*m.groups())
+            if cur > position:
+                position = cur
+                moved = now
+            if progress_cb is not None and duration > 0:
                 pct = max(0, min(100, int(cur / duration * 100)))
                 if pct != last_pct:
                     last_pct = pct
                     progress_cb(pct)
-        if time.monotonic() > deadline:
+        problem = None
+        if now - moved > STALL_SECONDS:
+            problem = f"ffmpeg made no progress for {STALL_SECONDS} s"
+        elif timeout and now - started > timeout:
+            problem = "ffmpeg exceeded the time limit"
+        if problem:
             proc.kill()
             proc.wait()
-            raise TranscodeError("timeout", "ffmpeg exceeded the time limit")
+            raise TranscodeError("timeout", problem)
 
     proc.wait()
     return proc.returncode, "\n".join(tail)
+
+
+def _read_lines(stream, lines: queue.Queue) -> None:
+    """Hand ffmpeg's output on line by line, ``None`` at its end.
+
+    Runs in a thread of its own, since reading from a stuck ffmpeg blocks.
+    """
+    try:
+        for line in _iter_ffmpeg_lines(stream):
+            lines.put(line)
+    finally:
+        lines.put(None)
 
 
 def _iter_ffmpeg_lines(stream):
     """Yield ffmpeg stderr lines, splitting on both ``\\r`` and ``\\n``.
 
     Flushes an over-long line as its own "line" so a stream that never emits a
-    break (pathological/hung ffmpeg) can't grow the buffer without bound or
-    starve the caller's timeout check.
+    break can't grow the buffer without bound.
     """
     buf = ""
     while True:

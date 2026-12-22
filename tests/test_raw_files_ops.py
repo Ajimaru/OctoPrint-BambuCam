@@ -16,6 +16,7 @@ import pytest
 from werkzeug.exceptions import NotFound
 
 from octoprint_bambucam.raw_files_ops import RawFilesOpsMixin
+from octoprint_bambucam.transcode import NO_TIME_LIMIT
 
 
 class Host(RawFilesOpsMixin):
@@ -266,15 +267,35 @@ class TestAutoRender:
         host._auto_render_group(pid)
 
 
+class TestNotifyRenderJob:
+    """_notify_render_job tells the page about a job."""
+
+    def test_names_the_preset(self, tmp_path):
+        """The queue row of a new job shows its preset without a reload."""
+        host = Host(str(tmp_path / "data"), _settings(timelapse=str(tmp_path)))
+        host._identifier = "bambucam"
+        host._plugin_manager = MagicMock()
+        job = {"jobid": "j", "print_id": "p", "preset": "original", "percent": 7}
+        host._notify_render_job(job, "render")
+        _ident, msg = host._plugin_manager.send_plugin_message.call_args[0]
+        assert msg == {
+            "type": "render_job",
+            "jobid": "j",
+            "print_id": "p",
+            "preset": "original",
+            "state": "render",
+            "percent": 7,
+        }
+
+
 class TestRunRenderJob:
     """_run_render_job builds the worker with the configured limits."""
 
     def test_passes_timeout_and_threads(self, tmp_path, monkeypatch):
         """The worker gets ``render_timeout``/``ffmpeg_threads`` from settings.
 
-        Regression: the worker was built without ``timeout=``, so it fell back
-        to the 30-min transcode default and long quality renders were killed
-        as ``ffmpeg exceeded the time limit`` well before ``render_timeout``.
+        Regression: the worker was built without ``timeout=``, so the setting had
+        no effect.
         """
         host = Host(
             str(tmp_path / "data"),
@@ -304,6 +325,32 @@ class TestRunRenderJob:
         assert out == "/tmp/out.mp4"  # noqa: S108
         assert captured["options"].timeout == 9000
         assert captured["options"].threads == 3
+
+    def test_no_time_limit_by_default(self, tmp_path, monkeypatch):
+        """``render_timeout`` 0 leaves the total time open."""
+        host = Host(
+            str(tmp_path / "data"),
+            _settings(timelapse=str(tmp_path), ints={"render_timeout": 0}),
+        )
+        captured = {}
+
+        class FakeWorker:
+            """Capture the constructor kwargs."""
+
+            def __init__(self, *_args, **kwargs):
+                captured.update(kwargs)
+
+            def run(self, *_args):
+                """Pretend the render produced a file."""
+                return "/tmp/out.mp4"  # noqa: S108
+
+        monkeypatch.setattr("octoprint_bambucam.raw_files_ops.RenderWorker", FakeWorker)
+        host._run_render_job(
+            {"jobid": "j", "print_id": "p", "preset": "original"},
+            MagicMock(),
+            lambda *a: None,
+        )
+        assert captured["options"].timeout == NO_TIME_LIMIT
 
     def test_gcode_thumb_off_by_default(self, tmp_path, monkeypatch):
         """With raw_thumb_from_gcode off the worker gets gcode_thumb=None."""
