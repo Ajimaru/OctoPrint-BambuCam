@@ -163,8 +163,9 @@
 
 #tab_plugin_bambucam .bambucam_raw_table td select {
     height: 26px;
-    padding: 2px 2px;
-    font-size: 12px;
+    padding: 2px 0;
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 #tab_plugin_bambucam .bambucam_col_printid {
@@ -225,6 +226,12 @@
     margin: 0;
     min-width: 120px;
     position: relative;
+}
+
+/* the Raw Files status column is narrower than the bar's usual minimum */
+#tab_plugin_bambucam .bambucam_raw_table .bambucam_row_progress {
+    min-width: 0;
+    margin-top: 4px;
 }
 
 /* percent + ETA centered over the progress bar */

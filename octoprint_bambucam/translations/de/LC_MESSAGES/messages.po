@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  0.4.0\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-05 08:48+0100\n"
+"POT-Creation-Date: 2026-12-22 23:41+0100\n"
 "PO-Revision-Date: 2026-06-14 20:30+0200\n"
 "Last-Translator: Ajimaru <ajimaru_gdr@pm.me>\n"
 "Language: de\n"
@@ -18,34 +18,67 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: octoprint_bambucam/static/js/BambuCam.js:277
+#: octoprint_bambucam/static/js/BambuCam.js:126
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:443
+msgid "Fast 720p"
+msgstr "Schnell 720p"
+
+#: octoprint_bambucam/static/js/BambuCam.js:127
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:444
+msgid "Medium 1080p"
+msgstr "Mittel 1080p"
+
+#: octoprint_bambucam/static/js/BambuCam.js:128
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:445
+msgid "Quality 1080p"
+msgstr "Qualität 1080p"
+
+#: octoprint_bambucam/static/js/BambuCam.js:129
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:446
+msgid "Original"
+msgstr "Original"
+
+#: octoprint_bambucam/static/js/BambuCam.js:149
+msgid "Queued"
+msgstr "Wartet"
+
+#: octoprint_bambucam/static/js/BambuCam.js:150
+msgid "Joining"
+msgstr "Verbindet"
+
+#: octoprint_bambucam/static/js/BambuCam.js:151
+#: octoprint_bambucam/templates/bambucam_raw.jinja2:53
+msgid "Rendering"
+msgstr "Rendert"
+
+#: octoprint_bambucam/static/js/BambuCam.js:300
 msgid "selected"
 msgstr "ausgewählt"
 
-#: octoprint_bambucam/static/js/BambuCam.js:666
+#: octoprint_bambucam/static/js/BambuCam.js:689
 msgid "An operation is already running."
 msgstr "Es läuft bereits ein Vorgang."
 
-#: octoprint_bambucam/static/js/BambuCam.js:667
+#: octoprint_bambucam/static/js/BambuCam.js:690
 msgid "Not available while a print is running."
 msgstr "Während eines laufenden Drucks nicht verfügbar."
 
-#: octoprint_bambucam/static/js/BambuCam.js:668
+#: octoprint_bambucam/static/js/BambuCam.js:691
 msgid "No valid files selected."
 msgstr "Keine gültigen Dateien ausgewählt."
 
-#: octoprint_bambucam/static/js/BambuCam.js:669
-#: octoprint_bambucam/static/js/BambuCam.js:1397
-#: octoprint_bambucam/static/js/BambuCam.js:1771
-#: octoprint_bambucam/static/js/BambuCam.js:1793
+#: octoprint_bambucam/static/js/BambuCam.js:692
+#: octoprint_bambucam/static/js/BambuCam.js:1420
+#: octoprint_bambucam/static/js/BambuCam.js:1801
+#: octoprint_bambucam/static/js/BambuCam.js:1823
 msgid "Request failed."
 msgstr "Anfrage fehlgeschlagen."
 
-#: octoprint_bambucam/static/js/BambuCam.js:688
+#: octoprint_bambucam/static/js/BambuCam.js:711
 msgid "Converting timelapse"
 msgstr "Zeitraffer wird umgewandelt"
 
-#: octoprint_bambucam/static/js/BambuCam.js:689
+#: octoprint_bambucam/static/js/BambuCam.js:712
 msgid ""
 "Re-encoding the video to .mp4. This can take a while and may slow down "
 "the printer/host until it is done."
@@ -53,7 +86,7 @@ msgstr ""
 "Das Video wird nach .mp4 umkodiert. Das kann eine Weile dauern und "
 "Drucker/Host bis zum Abschluss verlangsamen."
 
-#: octoprint_bambucam/static/js/BambuCam.js:718
+#: octoprint_bambucam/static/js/BambuCam.js:741
 msgid ""
 "Fetching raw footage from printer… This can take several minutes and may "
 "slow down the printer's touchscreen until it is done."
@@ -61,7 +94,7 @@ msgstr ""
 "Hole Rohmaterial vom Drucker… Das kann einige Minuten dauern und den "
 "Touchscreen des Druckers bis zum Abschluss verlangsamen."
 
-#: octoprint_bambucam/static/js/BambuCam.js:778
+#: octoprint_bambucam/static/js/BambuCam.js:801
 msgid ""
 "The following files were already copied and will be saved again as a "
 "numbered copy:"
@@ -69,27 +102,27 @@ msgstr ""
 "Die folgenden Dateien wurden bereits kopiert und werden erneut als "
 "nummerierte Kopie gespeichert:"
 
-#: octoprint_bambucam/static/js/BambuCam.js:784
+#: octoprint_bambucam/static/js/BambuCam.js:807
 msgid "Copy them again?"
 msgstr "Erneut kopieren?"
 
-#: octoprint_bambucam/static/js/BambuCam.js:786
+#: octoprint_bambucam/static/js/BambuCam.js:809
 msgid "Copy timelapses"
 msgstr "Zeitraffer kopieren"
 
-#: octoprint_bambucam/static/js/BambuCam.js:788
+#: octoprint_bambucam/static/js/BambuCam.js:811
 msgid "Copy again"
 msgstr "Erneut kopieren"
 
-#: octoprint_bambucam/static/js/BambuCam.js:801
+#: octoprint_bambucam/static/js/BambuCam.js:824
 msgid "Move timelapses"
 msgstr "Zeitraffer verschieben"
 
-#: octoprint_bambucam/static/js/BambuCam.js:809
+#: octoprint_bambucam/static/js/BambuCam.js:832
 msgid "Delete timelapses"
 msgstr "Zeitraffer löschen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:824
+#: octoprint_bambucam/static/js/BambuCam.js:847
 msgid ""
 "This deletes the following files from the printer SD card and cannot be "
 "undone:"
@@ -97,66 +130,66 @@ msgstr ""
 "Dies löscht die folgenden Dateien von der SD-Karte des Druckers und kann "
 "nicht rückgängig gemacht werden:"
 
-#: octoprint_bambucam/static/js/BambuCam.js:832
+#: octoprint_bambucam/static/js/BambuCam.js:855
 msgid "Proceed"
 msgstr "Fortfahren"
 
-#: octoprint_bambucam/static/js/BambuCam.js:856
+#: octoprint_bambucam/static/js/BambuCam.js:879
 msgid "copied"
 msgstr "kopiert"
 
-#: octoprint_bambucam/static/js/BambuCam.js:857
+#: octoprint_bambucam/static/js/BambuCam.js:880
 msgid "moved"
 msgstr "verschoben"
 
-#: octoprint_bambucam/static/js/BambuCam.js:858
+#: octoprint_bambucam/static/js/BambuCam.js:881
 msgid "deleted"
 msgstr "gelöscht"
 
-#: octoprint_bambucam/static/js/BambuCam.js:859
-#: octoprint_bambucam/static/js/BambuCam.js:944
+#: octoprint_bambucam/static/js/BambuCam.js:882
+#: octoprint_bambucam/static/js/BambuCam.js:967
 msgid "skipped"
 msgstr "übersprungen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:862
-#: octoprint_bambucam/static/js/BambuCam.js:947
+#: octoprint_bambucam/static/js/BambuCam.js:885
+#: octoprint_bambucam/static/js/BambuCam.js:970
 msgid "Done."
 msgstr "Fertig."
 
-#: octoprint_bambucam/static/js/BambuCam.js:922
+#: octoprint_bambucam/static/js/BambuCam.js:945
 msgid "Not enough free disk space"
 msgstr "Nicht genügend freier Speicherplatz"
 
-#: octoprint_bambucam/static/js/BambuCam.js:923
+#: octoprint_bambucam/static/js/BambuCam.js:946
 msgid "Invalid file name"
 msgstr "Ungültiger Dateiname"
 
-#: octoprint_bambucam/static/js/BambuCam.js:924
+#: octoprint_bambucam/static/js/BambuCam.js:947
 msgid "Name conflict"
 msgstr "Namenskonflikt"
 
-#: octoprint_bambucam/static/js/BambuCam.js:925
+#: octoprint_bambucam/static/js/BambuCam.js:948
 msgid "Transfer failed"
 msgstr "Übertragung fehlgeschlagen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:926
+#: octoprint_bambucam/static/js/BambuCam.js:949
 msgid "Connection lost"
 msgstr "Verbindung verloren"
 
-#: octoprint_bambucam/static/js/BambuCam.js:927
+#: octoprint_bambucam/static/js/BambuCam.js:950
 msgid "Conversion failed"
 msgstr "Umwandlung fehlgeschlagen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:929
+#: octoprint_bambucam/static/js/BambuCam.js:952
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:106
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:943
+#: octoprint_bambucam/static/js/BambuCam.js:966
 msgid "converted"
 msgstr "umgewandelt"
 
-#: octoprint_bambucam/static/js/BambuCam.js:981
+#: octoprint_bambucam/static/js/BambuCam.js:1004
 #, python-format
 msgid ""
 "Print finished — automatically moving %d new timelapse(s) from the "
@@ -165,7 +198,7 @@ msgstr ""
 "Druck beendet — %d neue(r) Zeitraffer wird/werden automatisch vom Drucker"
 " verschoben."
 
-#: octoprint_bambucam/static/js/BambuCam.js:984
+#: octoprint_bambucam/static/js/BambuCam.js:1007
 #, python-format
 msgid ""
 "Print finished — automatically copying %d new timelapse(s) from the "
@@ -174,67 +207,67 @@ msgstr ""
 "Druck beendet — %d neue(r) Zeitraffer wird/werden automatisch vom Drucker"
 " kopiert."
 
-#: octoprint_bambucam/static/js/BambuCam.js:1004
+#: octoprint_bambucam/static/js/BambuCam.js:1027
 msgid "Copied, but .avi→.mp4 conversion failed"
 msgstr "Kopiert, aber .avi→.mp4-Umwandlung fehlgeschlagen"
 
-#: octoprint_bambucam/static/js/BambuCam.js:1005
+#: octoprint_bambucam/static/js/BambuCam.js:1028
 msgid "Copied as .avi (ffmpeg not configured in OctoPrint)"
 msgstr "Als .avi kopiert (ffmpeg in OctoPrint nicht konfiguriert)"
 
-#: octoprint_bambucam/static/js/BambuCam.js:1006
+#: octoprint_bambucam/static/js/BambuCam.js:1029
 msgid "Copied as .avi (conversion skipped while printing)"
 msgstr "Als .avi kopiert (Umwandlung während des Drucks übersprungen)"
 
-#: octoprint_bambucam/static/js/BambuCam.js:1237
+#: octoprint_bambucam/static/js/BambuCam.js:1260
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:13
 msgid "BambuCam"
 msgstr "BambuCam"
 
-#: octoprint_bambucam/static/js/BambuCam.js:1238
+#: octoprint_bambucam/static/js/BambuCam.js:1261
 msgid "Could not switch the printer light."
 msgstr "Druckerlicht konnte nicht geschaltet werden."
 
-#: octoprint_bambucam/static/js/BambuCam.js:1391
+#: octoprint_bambucam/static/js/BambuCam.js:1414
 msgid "Stream server not reachable. Is it running?"
 msgstr "Stream-Server nicht erreichbar. Läuft er?"
 
-#: octoprint_bambucam/static/js/BambuCam.js:1606
+#: octoprint_bambucam/static/js/BambuCam.js:1629
 msgid "Printer is offline — reconnecting automatically."
 msgstr "Drucker ist offline — verbinde automatisch neu."
 
-#: octoprint_bambucam/static/js/BambuCam.js:1870
+#: octoprint_bambucam/static/js/BambuCam.js:1904
 msgid "Permanently delete this chunk and its slot pair? This cannot be undone."
 msgstr ""
 "Diesen Chunk und sein Slot-Paar endgültig löschen? Kann nicht rückgängig "
 "gemacht werden."
 
-#: octoprint_bambucam/static/js/BambuCam.js:1894
+#: octoprint_bambucam/static/js/BambuCam.js:1928
 msgid "Action failed: "
 msgstr "Aktion fehlgeschlagen: "
 
-#: octoprint_bambucam/static/js/BambuCam.js:1976
+#: octoprint_bambucam/static/js/BambuCam.js:2010
 msgid "No new raw footage on the printer."
 msgstr "Kein neues Rohmaterial auf dem Drucker."
 
-#: octoprint_bambucam/static/js/BambuCam.js:1977
+#: octoprint_bambucam/static/js/BambuCam.js:2011
 msgid "Raw footage fetched from printer."
 msgstr "Rohmaterial vom Drucker geholt."
 
-#: octoprint_bambucam/static/js/BambuCam.js:2006
+#: octoprint_bambucam/static/js/BambuCam.js:2040
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:92
 msgid "chunks"
 msgstr "Chunks"
 
-#: octoprint_bambucam/static/js/BambuCam.js:2008
+#: octoprint_bambucam/static/js/BambuCam.js:2042
 msgid "Not enough disk space for the raw chunks."
 msgstr "Nicht genug Speicherplatz für die Rohmaterial-Chunks."
 
-#: octoprint_bambucam/static/js/BambuCam.js:2011
+#: octoprint_bambucam/static/js/BambuCam.js:2045
 msgid "Harvest cancelled."
 msgstr "Holen abgebrochen."
 
-#: octoprint_bambucam/static/js/BambuCam.js:2015
+#: octoprint_bambucam/static/js/BambuCam.js:2049
 msgid ""
 "Harvest incomplete — the printer's slow transfer was interrupted. Try "
 "\"Fetch from printer\" again."
@@ -242,7 +275,7 @@ msgstr ""
 "Holen unvollständig — die langsame Übertragung des Druckers wurde "
 "unterbrochen. Versuche erneut „Vom Drucker holen“."
 
-#: octoprint_bambucam/static/js/BambuCam.js:2021
+#: octoprint_bambucam/static/js/BambuCam.js:2055
 msgid "Chunks not secured — fetch from printer in the Raw Files tab."
 msgstr "Chunks nicht gesichert — im Raw-Files-Tab vom Drucker holen."
 
@@ -307,10 +340,6 @@ msgstr "Bereit"
 msgid "Rendered"
 msgstr "Gerendert"
 
-#: octoprint_bambucam/templates/bambucam_raw.jinja2:53
-msgid "Rendering"
-msgstr "Rendert"
-
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:54
 msgid "Queue"
 msgstr "Warteschlange"
@@ -325,7 +354,7 @@ msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:66
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:81
-#: octoprint_bambucam/templates/bambucam_raw.jinja2:215
+#: octoprint_bambucam/templates/bambucam_raw.jinja2:216
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:112
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:125
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:242
@@ -938,31 +967,16 @@ msgstr "Standard-Preset"
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:439
 msgid ""
-"Encode profile preselected for a render. Fast 720p: 1280 px, 5×, "
-"smallest/quickest (Pi default). Medium 1080p: 1920 px, 2×, balanced. "
-"Quality 1080p: 1920 px, real-time, best but slow. Original: full res, "
-"archival, slowest."
+"Encode profile preselected for a render. Fast 720p: 5× speed, smallest "
+"and quickest (default). Medium 1080p: 2× speed. Quality 1080p: recorded "
+"speed, larger file. Original: recorded speed and size, largest file. A "
+"smaller recording is never enlarged."
 msgstr ""
-"Vorgewähltes Encode-Profil. Fast 720p: 1280 px, 5×, kleinste/schnellste "
-"(Pi-Standard). Medium 1080p: 1920 px, 2×, ausgewogen. Quality 1080p: 1920"
-" px, Echtzeit, beste aber langsam. Original: volle Auflösung, Archiv, am "
-"langsamsten."
-
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:443
-msgid "Fast 720p"
-msgstr "Schnell 720p"
-
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:444
-msgid "Medium 1080p"
-msgstr "Mittel 1080p"
-
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:445
-msgid "Quality 1080p"
-msgstr "Qualität 1080p"
-
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:446
-msgid "Original (archive, slow)"
-msgstr "Original (Archiv, langsam)"
+"Vorgewähltes Encode-Profil. Schnell 720p: 5-fache Geschwindigkeit, am "
+"kleinsten und schnellsten (Standard). Mittel 1080p: 2-fache "
+"Geschwindigkeit. Qualität 1080p: Geschwindigkeit wie aufgenommen, größere"
+" Datei. Original: Geschwindigkeit und Größe wie aufgenommen, größte "
+"Datei. Eine kleinere Aufnahme wird nie vergrößert."
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:450
 msgid "Performance"
@@ -999,13 +1013,12 @@ msgstr "Render-Timeout (s)"
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:473
 msgid ""
-"A render that runs longer than this is aborted and marked failed. 0 = "
-"default (1800 s / 30 min). Raise for the Original preset on slow "
-"hardware."
+"A render that runs longer than this is aborted and marked failed. 0 = no "
+"limit. A render that makes no progress for 10 minutes is always aborted."
 msgstr ""
 "Ein Rendering, das länger läuft, wird abgebrochen und als fehlgeschlagen "
-"markiert. 0 = Standard (1800 s / 30 min). Für das Original-Preset auf "
-"langsamer Hardware erhöhen."
+"markiert. 0 = kein Limit. Ein Rendering, das 10 Minuten lang nicht "
+"vorankommt, wird immer abgebrochen."
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:482
 msgid "Cleanup &amp; Safety"

@@ -114,20 +114,43 @@ $(function () {
         self.renderQueue = ko.observableArray([]);
         self.rawLoading = ko.observable(false);
         self._rawLoaded = false;
-        self.presetList = [
-            {value: "fast_720p", label: "Fast 720p"},
-            {value: "medium_1080p", label: "Medium 1080p"},
-            {value: "quality_1080p", label: "Quality 1080p"},
-            {value: "original", label: "Original (slow)"}
-        ];
-        /** Human label for a preset key, falling back to the key itself. */
-        self._presetLabel = function (value) {
-            for (var i = 0; i < self.presetList.length; i++) {
-                if (self.presetList[i].value === value) {
-                    return self.presetList[i].label;
-                }
-            }
-            return value;
+        self.presetList = ["fast_720p", "medium_1080p", "quality_1080p", "original"];
+        /**
+         * Name of a render preset, as in the settings.
+         * @memberof BambucamViewModel
+         * @param {string} preset - Preset key.
+         * @returns {string} Translated name; an unknown key itself.
+         */
+        self.presetLabel = function (preset) {
+            var labels = {
+                fast_720p: gettext("Fast 720p"),
+                medium_1080p: gettext("Medium 1080p"),
+                quality_1080p: gettext("Quality 1080p"),
+                original: gettext("Original")
+            };
+            return labels[preset] || preset || "";
+        };
+        /**
+         * The preset chosen in the settings, preselected for every group.
+         * @returns {string} Preset key; the first preset when the setting is unknown.
+         */
+        self._defaultPreset = function () {
+            var wanted = self.settings.plugins.bambucam.default_preset();
+            return self.presetList.indexOf(wanted) === -1 ? self.presetList[0] : wanted;
+        };
+        /**
+         * Name of a render job's phase.
+         * @memberof BambucamViewModel
+         * @param {string} phase - `queued`, `concat` or `render`.
+         * @returns {string} Translated name.
+         */
+        self.phaseLabel = function (phase) {
+            var labels = {
+                queued: gettext("Queued"),
+                concat: gettext("Joining"),
+                render: gettext("Rendering")
+            };
+            return labels[phase] || phase;
         };
         self.readyCount = ko.pureComputed(function () {
             return self.rawGroups().filter(function (g) {
@@ -141,7 +164,7 @@ $(function () {
         });
         self.renderingCount = ko.pureComputed(function () {
             return self.rawGroups().filter(function (g) {
-                return g.rendering();
+                return g.rendering() && g.renderPhase() !== "queued";
             }).length;
         });
         self.queuedCount = ko.pureComputed(function () {
@@ -1660,7 +1683,7 @@ $(function () {
                 hasThumb: ko.observable(!!g.has_thumb),
                 thumbUrl: self._rawThumbUrl(g.print_id),
                 expanded: ko.observable(false),
-                preset: ko.observable(self.presetList[0].value),
+                preset: ko.observable(self._defaultPreset()),
                 rendering: ko.observable(false),
                 renderPhase: ko.observable(""),
                 renderPercent: ko.observable(0),
@@ -1683,6 +1706,10 @@ $(function () {
                     };
                 })
             };
+            // a running render job hides the group's own state
+            row.badge = ko.pureComputed(function () {
+                return row.rendering() ? "rendering" : row.state();
+            });
             return row;
         };
 
@@ -1736,21 +1763,24 @@ $(function () {
             if (!resp || !resp.ok) return;
             self.rawGroups((resp.groups || []).map(self._makeGroup));
             var terminal = ["done", "failed", "cancelled"];
+            var jobs = (resp.jobs || []).filter(function (j) {
+                return terminal.indexOf(j.state) === -1;
+            });
             self.renderQueue(
-                (resp.jobs || [])
-                    .filter(function (j) {
-                        return terminal.indexOf(j.state) === -1;
-                    })
-                    .map(function (j) {
-                        return {
-                            jobid: j.jobid,
-                            printId: j.print_id,
-                            preset: self._presetLabel(j.preset),
-                            state: ko.observable(j.state),
-                            percent: ko.observable(j.percent || 0)
-                        };
-                    })
+                jobs.map(function (j) {
+                    return {
+                        jobid: j.jobid,
+                        printId: j.print_id,
+                        preset: self.presetLabel(j.preset),
+                        state: ko.observable(j.state),
+                        percent: ko.observable(j.percent || 0)
+                    };
+                })
             );
+            // the rows are new and do not show their running job yet
+            jobs.forEach(function (j) {
+                self._handleRenderJob(j);
+            });
         };
 
         /**
@@ -1817,8 +1847,12 @@ $(function () {
                 chunks: chunks
             }).done(function (resp) {
                 if (resp && resp.ok) {
-                    group.rendering(true);
-                    group.renderPhase("queued");
+                    // the job's own messages may have been faster
+                    if (!group.rendering()) {
+                        group.renderPhase("queued");
+                        group.renderPercent(0);
+                        group.rendering(true);
+                    }
                 } else {
                     self._rawError(resp);
                 }
@@ -1951,7 +1985,7 @@ $(function () {
                 self.renderQueue.push({
                     jobid: data.jobid,
                     printId: data.print_id,
-                    preset: "",
+                    preset: self.presetLabel(data.preset),
                     state: ko.observable(data.state),
                     percent: ko.observable(data.percent || 0)
                 });

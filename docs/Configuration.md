@@ -179,7 +179,7 @@ restart the daemon.
 | `ffmpeg_path`            | `""`          | Override for the render ffmpeg; empty = OctoPrint's `webcam.ffmpeg`. |
 | `ffprobe_path`           | `""`          | Override for ffprobe; empty = derived from the ffmpeg location.      |
 | `ffmpeg_threads`         | `1`           | `-threads` for encodes; `1` keeps a Pi responsive, `0` = all cores.  |
-| `render_timeout`         | `0`           | Seconds before a render job is killed; `0` = built-in default.       |
+| `render_timeout`         | `0`           | Seconds before a render job is killed; `0` = only once it is stuck.  |
 | `max_queue_size`         | `10`          | Maximum number of queued render jobs.                                |
 | `stale_lock_timeout`     | `86400`       | Seconds after which a crashed job's lockfile is reclaimed.           |
 | `chunks_retention_days`  | `0`           | Age out **rendered** groups' chunks after N days; `0` = keep.        |

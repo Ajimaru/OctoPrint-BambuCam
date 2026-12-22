@@ -97,28 +97,28 @@
             <td data-bind="text: sizeText"></td>
             <td>
                 <span class="label label-success"
-                      data-bind="visible: state() === 'chunks_ready'">{{ _("Ready") }}</span>
+                      data-bind="visible: badge() === 'chunks_ready'">{{ _("Ready") }}</span>
                 <span class="label label-info"
-                      data-bind="visible: state() === 'rendered', attr: { title: renderedTitle }">{{ _("Rendered") }}</span>
+                      data-bind="visible: badge() === 'rendered', attr: { title: renderedTitle }">{{ _("Rendered") }}</span>
                 <span class="label label-warning"
-                      data-bind="visible: state() === 'incomplete'">{{ _("Incomplete") }}</span>
+                      data-bind="visible: badge() === 'incomplete'">{{ _("Incomplete") }}</span>
                 <span class="label label-important"
-                      data-bind="visible: state() === 'failed'">{{ _("Failed") }}</span>
+                      data-bind="visible: badge() === 'failed'">{{ _("Failed") }}</span>
+                <span class="label"
+                      data-bind="visible: badge() === 'rendering', text: $root.phaseLabel(renderPhase())"></span>
                 <div class="progress bambucam_row_progress"
                      data-bind="visible: rendering">
                     <div class="bar" data-bind="style: { width: renderPercent() + '%' }">
                     </div>
-                    <span class="bambucam_progress_label">
-                        <span data-bind="text: renderPhase"></span>
-                        <span data-bind="text: renderPercent() + '%'"></span>
-                    </span>
+                    <span class="bambucam_progress_label"
+                          data-bind="text: renderPercent() + '%'"></span>
                 </div>
             </td>
             <td data-bind="visible: $root.loginState.isAdmin()">
                 <!-- Ready/rendered: pick preset + (re-)render -->
                 <div data-bind="visible: (state() === 'chunks_ready' || state() === 'rendered') && !rendering()">
                     <select class="input-small"
-                            data-bind="value: preset, options: $root.presetList, optionsText: 'label', optionsValue: 'value'">
+                            data-bind="value: preset, options: $root.presetList, optionsText: $root.presetLabel">
                     </select>
                     <button class="btn btn-mini btn-primary"
                             data-bind="click: $root.startRender, enable: !$root.printActive()">
@@ -201,7 +201,8 @@
             <tr>
                 <td class="bambucam_col_printid" data-bind="text: printId"></td>
                 <td class="bambucam_col_preset" data-bind="text: preset"></td>
-                <td class="bambucam_col_state" data-bind="text: state"></td>
+                <td class="bambucam_col_state"
+                    data-bind="text: $root.phaseLabel(state())"></td>
                 <td class="bambucam_col_progress">
                     <span data-bind="text: percent() + '%'"></span>
                 </td>

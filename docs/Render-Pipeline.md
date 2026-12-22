@@ -21,7 +21,7 @@ its own **Raw Files Render** settings section.
 | `octoprint_bambucam/ffprobe.py`         | ffprobe JSON → duration/resolution/fps/codec/size.               |
 | `octoprint_bambucam/render_registry.py` | Atomic `jobs.json` + cross-process lockfiles.                    |
 | `octoprint_bambucam/render_queue.py`    | Single-worker queue, idle gate, cancel, startup recovery.        |
-| `octoprint_bambucam/render_presets.py`  | The four scale/speed/crf presets.                                |
+| `octoprint_bambucam/render_presets.py`  | The four height/speed/crf presets.                               |
 | `octoprint_bambucam/render_worker.py`   | ffmpeg concat (`-c copy`) + re-encode → timelapse folder.        |
 | `octoprint_bambucam/raw_files_ops.py`   | API handlers + raw-preview thumbnails (mixin).                   |
 
@@ -201,40 +201,44 @@ _rendered_ groups there when `move_to_trash` is on (and purges `trash/` later).
   cancel event is polled inside the ffmpeg runner (on every stderr line) and
   the encode process is killed mid-flight rather than only being noticed after
   ffmpeg finishes — the partial `work/` output is removed and the job settles
-  as `cancelled`. Long jobs are bounded by `render_timeout` (default 10800 s);
-  exceeding it kills ffmpeg and fails the job.
+  as `cancelled`. A job may take as long as it needs while ffmpeg advances: only
+  after 10 minutes without progress it counts as stuck, is killed and fails. A
+  `render_timeout` above 0 limits the total time as well.
 
 ## Presets
 
-A preset (defined in `render_presets.py`) is a fixed bundle of four ffmpeg
-encode parameters. The user picks one from the dropdown per group; there is no
-raw-flag exposure.
+A preset (defined in `render_presets.py`) is a fixed bundle of ffmpeg encode
+parameters. The user picks one from the dropdown per group, which starts on the
+`default_preset` setting; there is no raw-flag exposure.
 
-| Preset          | Scale   | Speed | CRF | x264 preset |
-| --------------- | ------- | ----- | --- | ----------- |
-| `fast_720p`     | 1280:-2 | 5×    | 26  | veryfast    |
-| `medium_1080p`  | 1920:-2 | 2×    | 23  | medium      |
-| `quality_1080p` | 1920:-2 | 1×    | 20  | slow        |
-| `original`      | 1680:-2 | 1×    | 18  | slow        |
+| Preset          | Height | Speed | CRF | Render time | File size |
+| --------------- | ------ | ----- | --- | ----------- | --------- |
+| `fast_720p`     | 720    | 5×    | 26  | ~0.4×       | ~0.15×    |
+| `medium_1080p`  | 1080   | 2×    | 23  | 1×          | 1×        |
+| `quality_1080p` | 1080   | 1×    | 20  | ~2×         | ~2.5×     |
+| `original`      | as is  | 1×    | 18  | ~2×         | ~3×       |
 
 What each column controls:
 
-- **Scale** — target width with `-2` height (auto, even, aspect preserved),
-  applied as `scale=<W>:-2`. `original` keeps the full `/ipcam` resolution (no
-  meaningful downscale) for an archive of the raw quality — the slowest job on
-  a Pi.
-- **Speed** — the `N×` playback multiplier, realized as `setpts=(1/N)*PTS`, so
-  a `5×` clip plays five times faster than real time (a long print → a short
-  timelapse); `1×` keeps real-time pacing.
+- **Height** — the largest picture height; the width follows (even, aspect
+  preserved). A smaller recording is never enlarged. `original` keeps any size.
+- **Speed** — the `N×` playback multiplier on top of the recording, which is a
+  timelapse itself and already plays faster than the print. Only every Nth picture
+  is used, so the clip keeps the recording's frame rate.
 - **CRF** — H.264 quality/size knob; lower means better quality and a larger
   file.
-- **x264 preset** — trades encode CPU time for compression efficiency
-  (`veryfast` → quick but larger, `slow` → slower but smaller).
+- **Render time**, **File size** — roughly, compared with `medium_1080p` for the
+  same recording. The actual values depend on the recording and the host.
+
+All presets encode with x264's `veryfast`: the slower ones take several times as
+long for about the same size and picture, since the bed and the print head are
+somewhere else in every picture.
 
 `fast_720p` is the default and the fallback for an unknown preset name.
 
-The `-vf` filter is the combined `setpts=…,scale=…` string built by
-`render_presets.build_vf`. The encode step also carries `-threads` from the
+The `-vf` filter is the combined `select=…,setpts=…,scale=…` string built by
+`render_presets.build_vf`; surplus pictures are dropped before scaling. The
+encode step also carries `-threads` from the
 `ffmpeg_threads` setting (default 1), which caps CPU use so a background render
 doesn't starve the Pi; the lossless concat step (`-c copy`) does no encoding and
 is unaffected.
