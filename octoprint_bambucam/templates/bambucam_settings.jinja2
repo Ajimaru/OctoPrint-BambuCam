@@ -369,8 +369,9 @@
                                data-bind="checked: settings.plugins.bambucam.auto_sync" />
                         {{ _("Automatically pull new timelapses after a print") }}{{ help(_("After a print finishes, copy/move the printer's new timelapse automatically — only once the printer is idle and OctoPrint finished its own render.")) }}
                     </label>
-                    <div class="bambucam_copy_note">
-                        <i class="fas fa-exclamation-triangle"></i>{{ _("Copying from the printer's SD card is slow and shares the processor that drives the touchscreen, so the display can feel sluggish while a copy runs — it waits for the printer to be idle first, but a copy right after a print can still make the touchscreen lag until it finishes.") }}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ _("Copying from the printer's SD card is slow and shares the processor that drives the touchscreen, so the display can feel sluggish while a copy runs — it waits for the printer to be idle first, but a copy right after a print can still make the touchscreen lag until it finishes.") }}
                     </div>
                 </div>
             </div>
@@ -423,8 +424,9 @@
                                data-bind="checked: settings.plugins.bambucam.auto_download_ipcam" />
                         {{ _("Auto-download /ipcam chunks when a print finishes") }}{{ help(_("Harvests this print's raw /ipcam footage into the Raw Files tab when the print ends, ready to concat and render. Live webcam stream is paused during the harvest.")) }}
                     </label>
-                    <div class="bambucam_copy_note">
-                        <i class="fas fa-exclamation-triangle"></i>{{ _("Harvesting raw /ipcam footage is slow, touchscreen display can feel sluggish while a harvest runs.") }}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ _("Harvesting raw /ipcam footage is slow, touchscreen display can feel sluggish while a harvest runs.") }}
                     </div>
                     <label class="checkbox">
                         <input type="checkbox"
@@ -564,14 +566,16 @@
                     {{ _("ffmpeg path") }}{{ help(_("Full path to the ffmpeg binary used by the Raw Files render pipeline. Empty = OctoPrint's webcam ffmpeg. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.plugins.bambucam.ffmpeg_path"
-                           placeholder="/usr/bin/ffmpeg" />
-                    <button class="btn btn-mini" data-bind="click: testFfmpeg">
-                        {{ _("Test FFmpeg") }}
-                    </button>
-                    <span data-bind="text: renderFfmpegState"></span>
+                    <div class="input-append">
+                        <input type="text"
+                               class="input-large"
+                               data-bind="value: settings.plugins.bambucam.ffmpeg_path"
+                               placeholder="/usr/bin/ffmpeg" />
+                        <button type="button" class="btn" data-bind="click: testFfmpeg">
+                            {{ _("Test FFmpeg") }}
+                        </button>
+                    </div>
+                    <span class="help-inline" data-bind="text: renderFfmpegState"></span>
                 </div>
             </div>
             <div class="control-group">
@@ -579,14 +583,16 @@
                     {{ _("ffprobe path") }}{{ help(_("Full path to ffprobe, used to read chunk durations and resolutions. Empty = the ffprobe next to the ffmpeg above. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.plugins.bambucam.ffprobe_path"
-                           placeholder="/usr/bin/ffprobe" />
-                    <button class="btn btn-mini" data-bind="click: testFfprobe">
-                        {{ _("Test FFprobe") }}
-                    </button>
-                    <span data-bind="text: ffprobeState"></span>
+                    <div class="input-append">
+                        <input type="text"
+                               class="input-large"
+                               data-bind="value: settings.plugins.bambucam.ffprobe_path"
+                               placeholder="/usr/bin/ffprobe" />
+                        <button type="button" class="btn" data-bind="click: testFfprobe">
+                            {{ _("Test FFprobe") }}
+                        </button>
+                    </div>
+                    <span class="help-inline" data-bind="text: ffprobeState"></span>
                 </div>
             </div>
             <div class="control-group">
