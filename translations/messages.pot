@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 11:23+0100\n"
+"POT-Creation-Date: 2026-12-26 12:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,22 +18,22 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: octoprint_bambucam/static/js/BambuCam.js:126
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:452
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:447
 msgid "Fast 720p"
 msgstr ""
 
 #: octoprint_bambucam/static/js/BambuCam.js:127
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:453
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:448
 msgid "Medium 1080p"
 msgstr ""
 
 #: octoprint_bambucam/static/js/BambuCam.js:128
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:454
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:449
 msgid "Quality 1080p"
 msgstr ""
 
 #: octoprint_bambucam/static/js/BambuCam.js:129
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:455
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:450
 msgid "Original"
 msgstr ""
 
@@ -348,7 +348,7 @@ msgid "Duration"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:69
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:204
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:199
 msgid "Resolution"
 msgstr ""
 
@@ -358,7 +358,7 @@ msgid "Size"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_raw.jinja2:71
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:178
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:173
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:114
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:201
 msgid "Status"
@@ -409,255 +409,255 @@ msgstr ""
 msgid "Progress"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:19
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:14
 msgid "Version"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:28
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:23
 msgid "Enable Bambu Cam"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:28
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:23
 msgid ""
 "Master switch: starts/stops the plugin's local stream server. When off, "
 "live view, snapshots and OctoPrint timelapse captures via this plugin "
 "stop."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:34
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:29
 msgid "Connection"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:37
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:32
 msgid "Webcam Image"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:41
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:36
 msgid "Printer Timelapse"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:45
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:40
 msgid "Raw Files Render"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:48
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:43
 msgid "Advanced"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:54
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:49
 msgid "Printer connection"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:56
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:51
 msgid "Configuration"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:59
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:54
 msgid "Manual configuration"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:61
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:56
 msgid "Auto (from Bambu Connector)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:64
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:59
 msgid ""
 "A Bambu Connector connection was found — \"Auto\" reuses its printer IP "
 "and access code."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:66
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:61
 msgid ""
 "Set up a Bambu printer connection with OctoPrint-BambuConnector to enable"
 " automatic configuration."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:71
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:66
 msgid "Printer IP / hostname"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:71
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:66
 msgid ""
 "IP address of your Bambu Lab printer (P1/A1 series, LAN mode). The X1 "
 "series is not supported."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:82
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:77
 msgid "Access code"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:82
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:77
 msgid "LAN access code, shown on the printer display under network settings."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:95
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:90
 msgid "Test connection"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:99
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:94
 msgid "Connection successful!"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:101
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:96
 msgid "Printer rejected the access code."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:103
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:98
 msgid "Printer is unreachable."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:105
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:100
 msgid "Connection timed out."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:107
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:102
 msgid "Connection failed."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:110
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:105
 msgid "Stream server"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:113
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:108
 msgid "HTTP port"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:113
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:108
 msgid "Port of the local MJPEG server started by this plugin."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:125
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:120
 msgid "Bind address"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:125
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:120
 msgid ""
 "With 127.0.0.1 snapshots and timelapse work, but the browser live view "
 "does not (unless a reverse proxy + stream URL override is set)."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:130
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:125
 msgid "this machine only, safe"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:132
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:127
 msgid "whole network"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:137
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:132
 msgid ""
 "The stream server has no authentication. With 0.0.0.0 anyone on your "
 "network can watch the camera. Required for the live view in the browser "
 "unless you set a stream URL override below."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:147
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:142
 msgid "Copy snapshot URL"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:160
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:155
 msgid "Copy stream URL"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:169
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:164
 msgid "Stream URL override"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:169
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:164
 msgid ""
 "Optional. Use this if the stream is served through a reverse proxy. Leave"
 " empty to use the port above directly."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:183
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:178
 msgid "Running"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:185
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:180
 msgid "Stopped"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:189
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:184
 msgid "viewer(s)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:196
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:191
 msgid "Restart stream server"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:210
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:205
 msgid "Override resolution"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:210
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:205
 msgid ""
 "Off by default: the printer dictates the frame size. Only enable to force"
 " a width/height — a value that doesn't match the printer's stream can "
 "corrupt the image."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:216
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:211
 msgid "Width"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:216
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:227
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:211
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:222
 msgid "Only used when 'Override resolution' is enabled."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:227
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:222
 msgid "Height"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:236
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:231
 msgid "Image"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:239
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:234
 msgid "Rotation (degrees)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:239
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:234
 msgid "1-359 degrees, -1 disables rotation."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:251
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:246
 msgid "Capture pause (seconds)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:251
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:246
 msgid "Pause between captured frames (--encodewait). Default 0.5."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:266
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:261
 msgid "Show activity dot (red dot every other frame)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:266
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:261
 msgid ""
 "Draws a small red dot on every other frame so you can tell at a glance "
 "that the stream is live and not a frozen image."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:271
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:266
 msgid "Show FPS watermark (costs CPU)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:271
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:266
 msgid ""
 "Overlays the current frame rate on the video. The text is redrawn on "
 "every frame, which costs extra CPU on small boards like a Pi."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:275
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:270
 msgid "Printer light"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:281
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:276
 msgid "Switch the printer light automatically"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:281
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:276
 msgid ""
 "Turns the chamber light on when a print starts and off again when it ends"
 " (finished, failed or cancelled). A pause does not switch it off. If you "
@@ -665,105 +665,105 @@ msgid ""
 " automation leaves it alone until the next print starts."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:288
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:283
 msgid "Delay before switching on"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:288
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:283
 msgid ""
 "Seconds to wait after the print starts before the light comes on. 0 = "
 "immediately. Useful to skip bed levelling and purging."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:297
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:313
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:406
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:292
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:308
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:401
 msgid "seconds"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:304
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:299
 msgid "Delay before switching off"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:304
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:299
 msgid ""
 "Seconds to wait after the print ends before the light goes off. 0 = "
 "immediately. Raise it to keep the finished part lit for a while."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:320
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:315
 msgid "Timelapse downloads"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:326
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:321
 msgid "Prefix filenames with the print job name"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:326
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:321
 msgid ""
 "Prepends the print job's file name to each downloaded timelapse, so "
 "videos are easy to match to their print. Only for videos whose print end "
 "this plugin recorded."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:332
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:327
 msgid "Filename suffix"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:332
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:327
 msgid ""
 "Optional. Appended before the extension (e.g. _bambu) so downloads are "
 "easy to tell apart from OctoPrint's own renders."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:345
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:340
 msgid "Convert downloaded .avi to .mp4"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:345
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:340
 msgid ""
 "Re-encodes each copied .avi to .mp4 (removing the .avi) using OctoPrint's"
 " ffmpeg. Skipped while printing."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:351
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:346
 msgid "ffmpeg found"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:357
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:352
 msgid ""
 "ffmpeg not found — set it under Settings → Webcam &amp; Timelapse. "
 "Conversion will be skipped until then."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:360
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:355
 msgid "Checking ffmpeg…"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:366
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:442
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:361
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:437
 msgid "Use the print job's gcode preview as the thumbnail"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:366
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:361
 msgid ""
 "Off by default. Uses the print job's slicer plate preview (from Bambu "
 "Connector) as the video's thumbnail instead of a frame from the "
 "timelapse. Falls back to a video frame when no preview is found."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:375
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:370
 msgid "Automatically pull new timelapses after a print"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:375
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:370
 msgid ""
 "After a print finishes, copy/move the printer's new timelapse "
 "automatically — only once the printer is idle and OctoPrint finished its "
 "own render."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:378
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:373
 msgid ""
 "Copying from the printer's SD card is slow and shares the processor that "
 "drives the touchscreen, so the display can feel sluggish while a copy "
@@ -771,99 +771,99 @@ msgid ""
 "a print can still make the touchscreen lag until it finishes."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:385
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:380
 msgid "Auto-pull action"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:385
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:380
 msgid ""
 "Copy leaves the video on the printer's SD card; Move deletes it there "
 "after a successful download so the card doesn't fill up."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:389
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:384
 msgid "Copy (keep on SD card)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:390
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:385
 msgid "Move (delete from SD card)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:397
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:392
 msgid "Delay after print"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:397
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:392
 msgid ""
 "How long to wait after a print before checking the SD card (the printer "
 "writes its timelapse with a delay)."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:413
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:408
 msgid "General"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:419
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:414
 msgid "Enable the raw-footage render pipeline"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:419
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:414
 msgid ""
 "Master switch for turning raw /ipcam footage into videos: harvesting, the"
 " render queue, startup recovery and retention cleanup. Already downloaded"
 " chunks are kept when off."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:424
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:419
 msgid "Show the \"Raw Files\" subtab"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:424
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:419
 msgid ""
 "Cosmetic only: hides the Raw Files subtab from the Bambu Cam tab. The "
 "render pipeline keeps working in the background."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:429
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:424
 msgid "Auto-download /ipcam chunks when a print finishes"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:429
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:424
 msgid ""
 "Harvests this print's raw /ipcam footage into the Raw Files tab when the "
 "print ends, ready to concat and render. Live webcam stream is paused "
 "during the harvest."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:432
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:427
 msgid ""
 "Harvesting raw /ipcam footage is slow, touchscreen display can feel "
 "sluggish while a harvest runs."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:437
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:432
 msgid "Auto-render freshly downloaded groups (default preset, idle only)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:437
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:432
 msgid ""
 "When a harvest downloads a group completely, queue a render with the "
 "default preset — same job as the Concat + Render button. Queue's idle "
 "gate still applies."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:442
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:437
 msgid ""
 "Off by default. Uses the print job's slicer plate preview (from Bambu "
 "Connector) as the rendered clip's thumbnail instead of a frame from the "
 "video. Falls back to a video frame when no preview is found."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:448
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:443
 msgid "Default preset"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:448
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:443
 msgid ""
 "Encode profile preselected for a render. Fast 720p: 5× speed, smallest "
 "and quickest (default). Medium 1080p: 2× speed. Quality 1080p: recorded "
@@ -871,189 +871,189 @@ msgid ""
 "smaller recording is never enlarged."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:459
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:454
 msgid "Performance"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:465
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:460
 msgid "Render only when the printer is idle"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:465
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:460
 msgid ""
 "Queued renders wait until no print is running, so ffmpeg never competes "
 "with an active print for CPU. Turn off to render immediately."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:471
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:466
 msgid "Max queue size"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:471
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:466
 msgid ""
 "Maximum number of renders waiting in the queue; further requests are "
 "rejected until one finishes. Default 10."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:482
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:477
 msgid "Render timeout (s)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:482
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:477
 msgid ""
 "A render that runs longer than this is aborted and marked failed. 0 = no "
 "limit. A render that makes no progress for 10 minutes is always aborted."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:491
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:486
 msgid "Cleanup &amp; Safety"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:497
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:492
 msgid "Move deleted files to trash first (soft-delete)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:497
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:492
 msgid ""
 "Deleting a raw-footage group moves it to a trash folder instead of "
 "removing it right away; trash is purged by the retention sweep. Off = "
 "delete immediately."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:503
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:498
 msgid "Chunk retention (days)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:503
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:498
 msgid ""
 "Rendered groups are cleaned this many days after their render (0 = keep "
 "forever); trash entries older than this are purged. Groups that were "
 "never rendered are exempt."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:514
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:509
 msgid "Stale lock timeout (s)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:514
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:509
 msgid ""
 "If a render crashes it leaves a lockfile behind; locks older than this "
 "are reclaimed at startup and the job is marked failed. Default 86400 (1 "
 "day)."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:526
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:521
 msgid "Daemon"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:532
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:527
 msgid "Automatically restart the stream server after crashes"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:532
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:527
 msgid ""
 "Restarts the stream server when it exits unexpectedly, up to 'Max "
 "restarts' within the restart window below."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:537
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:532
 msgid "Log HTTP requests of the stream server (debug)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:537
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:532
 msgid ""
 "Writes every HTTP request to the stream server into its own rotating log "
 "file (plugin_bambucam_http.log). Only needed for debugging."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:543
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:538
 msgid "Max restarts"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:543
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:538
 msgid ""
 "Give up auto-restarting after this many crashes within the restart "
 "window. Only used when auto-restart is enabled."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:554
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:549
 msgid "Restart window (seconds)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:554
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:549
 msgid ""
 "Time window over which the crash count is measured. Only used when auto-"
 "restart is enabled."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:563
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:558
 msgid "FFmpeg / FFprobe"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:565
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:560
 msgid ""
 "Leave empty to use OctoPrint's webcam ffmpeg and the ffprobe next to it. "
 "Used for the Raw Files render pipeline."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:569
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:564
 msgid "ffmpeg path"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:569
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:564
 msgid ""
 "Full path to the ffmpeg binary used by the Raw Files render pipeline. "
 "Empty = OctoPrint's webcam ffmpeg. 'Test' runs it with -version."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:577
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:572
 msgid "Test FFmpeg"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:584
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:579
 msgid "ffprobe path"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:584
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:579
 msgid ""
 "Full path to ffprobe, used to read chunk durations and resolutions. Empty"
 " = the ffprobe next to the ffmpeg above. 'Test' runs it with -version."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:592
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:587
 msgid "Test FFprobe"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:599
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:594
 msgid "ffmpeg threads"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:599
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:594
 msgid ""
 "CPU threads ffmpeg uses to encode. 1 (default) keeps a Pi responsive; "
 "raise for faster renders; 0 = all cores. Applies to both the Raw Files "
 "render and the printer-timelapse .avi→.mp4 conversion."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:608
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:603
 msgid "Diagnostics"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:614
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:609
 msgid "Query stream server (/?info)"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:616
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:611
 msgid ""
 "Fetches live stats from the local stream server (the access code is never"
 " returned). The server must be running."
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:630
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:625
 msgid "Powered by"
 msgstr ""
 
-#: octoprint_bambucam/templates/bambucam_settings.jinja2:633
+#: octoprint_bambucam/templates/bambucam_settings.jinja2:628
 msgid "by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct."
 msgstr ""
 

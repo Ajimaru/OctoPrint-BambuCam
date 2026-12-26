@@ -430,8 +430,8 @@ class BambucamPlugin(
     def get_assets(self):
         """Return the plugin's JavaScript and CSS assets."""
         return {
-            "js": ["js/BambuCam.js"],
-            "css": ["css/BambuCam.css"],
+            "js": ["js/BambuCam.js", "js/settings_help.js"],
+            "css": ["css/BambuCam.css", "css/settings_help.css"],
         }
 
     def get_webcam_configurations(self):

@@ -1,13 +1,8 @@
-{#
-  help(text): a "?" circle with a hover/focus tooltip. The bubble is centered
-  above the mouse pointer (or the icon, on keyboard focus) and clamped to the
-  viewport by _positionHelpTooltip in BambuCam.js. `tabindex` makes it
-  keyboard-focusable so the tooltip is reachable without a mouse.
-#}
+{# help(text): "?" icon with a help bubble, see static/js/settings_help.js. #}
 {% macro help(text) -%}
-    <span class="bambucam_help"
-          tabindex="0"
-          role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
+    &nbsp;<span class="bambucam_help"
+                tabindex="0"
+                role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
 {%- endmacro %}
 <h2 style="font-size: 26px">
     <img src="{{ url_for('plugin.bambucam.static', filename='img/bambucam.svg') }}"

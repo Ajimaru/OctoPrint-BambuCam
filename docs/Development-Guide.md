@@ -515,11 +515,12 @@ Split into five tabs:
   (`restartDaemon`), plus copyable snapshot/stream URLs.
 
 Each option's help text lives in a small **"?" tooltip** beside its label
-(hover or keyboard-focus to reveal it — the `help()` macro at the top of the
-template). The bubble is positioned by `_positionHelpTooltip` in
-`BambuCam.js`: centered above the mouse pointer (or the icon, on keyboard
-focus), clamped to the viewport so it can't be clipped at the dialog edges,
-flipping below the icon when there is no room above.
+(hover, tap or keyboard-focus to reveal it — the `help()` macro at the top of
+the template). `static/js/settings_help.js` shows the text in a single bubble
+appended to the page body: centered above the icon, clamped to the viewport so
+it can't be clipped at the dialog edges, flipping below the icon when there is
+no room above. The look is in `static/css/settings_help.css`. Warnings,
+requirements, live status and links stay visible below the field instead.
 
 The two options that copy data off the printer's SD
 card — **Automatically pull new timelapses** (Printer Timelapse tab) and
