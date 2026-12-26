@@ -1,7 +1,7 @@
 # Configuration reference
 
 The settings live in **Settings › Bambu Cam**. **Enable Bambu Cam** (`enabled`) above the tabs
-starts and stops the stream daemon; the five tabs below it are shown first, then every key
+starts and stops the stream daemon; the six tabs below it are shown first, then every key
 with its default.
 
 ## Connection
@@ -44,6 +44,10 @@ The settings of the render pipeline for raw `/ipcam` footage, listed under
 Daemon supervision (`autorestart`, `max_restarts`, `restart_window`, `loghttp`), the ffmpeg
 and ffprobe used for rendering (`ffmpeg_path`, `ffprobe_path`, `ffmpeg_threads`, each with a
 test button) and **Query stream server**, which shows the daemon's `/?info` answer.
+
+## Info
+
+Links to this wiki and credits webcamd-bambu, which the stream daemon is based on.
 
 ## Settings keys
 

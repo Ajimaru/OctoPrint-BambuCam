@@ -42,6 +42,9 @@
         <li>
             <a href="#bambucam_tab_advanced" data-toggle="tab">{{ _("Advanced") }}</a>
         </li>
+        <li>
+            <a href="#bambucam_tab_info" data-toggle="tab">{{ _("Info") }}</a>
+        </li>
     </ul>
     <div class="tab-content">
         <!-- ── Tab 1: Connection ─────────────────────────────────────────── -->
@@ -625,13 +628,30 @@
                 </div>
             </div>
         </div>
+        <!-- ── Tab 6: Info ───────────────────────────────────────────────── -->
+        <div class="tab-pane" id="bambucam_tab_info">
+            <h5 class="bambucam_section">{{ _("Documentation") }}</h5>
+            <ul>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-BambuCam/wiki/Configuration"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("Configuration") }}</a>:
+                    {{ _("what each setting does") }}
+                </li>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-BambuCam/wiki/User-Guide"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("User Guide") }}</a>:
+                    {{ _("how to use the plugin") }}
+                </li>
+            </ul>
+            <h5 class="bambucam_section">{{ _("Credits") }}</h5>
+            <p>
+                {{ _("Powered by") }} <a href="https://github.com/disconn3ct/webcamd-bambu"
+                                         target="_blank"
+                                         rel="noopener noreferrer">webcamd-bambu</a> (GPL-3.0)
+                {{ _("by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct.") }}
+            </p>
+        </div>
     </div>
-    <p>
-        <small>
-            {{ _("Powered by") }} <a href="https://github.com/disconn3ct/webcamd-bambu"
-                                     target="_blank"
-                                     rel="noreferrer">webcamd-bambu</a> (GPL-3.0)
-            {{ _("by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct.") }}
-        </small>
-    </p>
 </form>

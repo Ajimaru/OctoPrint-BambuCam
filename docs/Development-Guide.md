@@ -483,7 +483,7 @@ The frontend viewmodel (`BambuCam.js`) binds three OctoPrint UI surfaces.
 ### Settings dialog
 
 Template: `bambucam_settings.jinja2`, bound to `#settings_plugin_bambucam`.
-Split into five tabs:
+Split into six tabs:
 
 - **Connection** — a Configuration dropdown (`Manual` / `Auto` from Bambu
   Connector; `Auto` is disabled when the connector is unavailable), printer IP /
@@ -513,6 +513,7 @@ Split into five tabs:
   paths fall back to OctoPrint's webcam ffmpeg), and diagnostics: the **Fetch
   info** button (`fetchInfo`) and **Restart**
   (`restartDaemon`), plus copyable snapshot/stream URLs.
+- **Info** — links to the wiki and the credits for webcamd-bambu.
 
 Each option's help text lives in a small **"?" tooltip** beside its label
 (hover, tap or keyboard-focus to reveal it — the `help()` macro at the top of
