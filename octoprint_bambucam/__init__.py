@@ -390,6 +390,10 @@ class BambucamPlugin(
             self._manager.stop()
         return result
 
+    def get_template_vars(self):
+        """Expose the plugin version to the settings header."""
+        return {"version": self._plugin_version}
+
     def is_template_autoescaped(self) -> bool:
         """Enable autoescaping for the plugin's templates."""
         return True
@@ -399,6 +403,7 @@ class BambucamPlugin(
         return [
             {
                 "type": "settings",
+                "name": "Bambu Cam",
                 "template": "bambucam_settings.jinja2",
                 "custom_bindings": True,
             },

@@ -9,8 +9,17 @@
           tabindex="0"
           role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
 {%- endmacro %}
+<h2 style="font-size: 26px">
+    <img src="{{ url_for('plugin.bambucam.static', filename='img/bambucam.svg') }}"
+         alt=""
+         style="width: auto;
+                height: 32px;
+                vertical-align: calc(0.36em - 16px)">
+    Bambu Cam
+    <small style="font-size: 12px">{{ _("Version") }}: {{ plugin_bambucam_version }}</small>
+</h2>
+<hr>
 <form class="form-horizontal" onsubmit="return false;">
-    <h3>{{ _("BambuCam") }}</h3>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
