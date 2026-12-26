@@ -46,7 +46,7 @@
     <div class="tab-content">
         <!-- ── Tab 1: Connection ─────────────────────────────────────────── -->
         <div class="tab-pane active" id="bambucam_tab_connection">
-            <h4>{{ _("Printer connection") }}</h4>
+            <h5 class="bambucam_section">{{ _("Printer connection") }}</h5>
             <div class="control-group">
                 <label class="control-label">{{ _("Configuration") }}</label>
                 <div class="controls">
@@ -102,7 +102,7 @@
                           data-bind="visible: testResult() === 'error'">{{ _("Connection failed.") }}</span>
                 </div>
             </div>
-            <h4>{{ _("Stream server") }}</h4>
+            <h5 class="bambucam_section">{{ _("Stream server") }}</h5>
             <div class="control-group">
                 <label class="control-label">
                     {{ _("HTTP port") }}{{ help(_("Port of the local MJPEG server started by this plugin.")) }}
@@ -170,7 +170,7 @@
                            placeholder="https://my.proxy/webcam/?stream" />
                 </div>
             </div>
-            <h4>{{ _("Status") }}</h4>
+            <h5 class="bambucam_section">{{ _("Status") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <p>
@@ -196,7 +196,7 @@
         <!-- ── Tab 2: Image & Advanced ───────────────────────────────────── -->
         <!-- ── Tab: Image ────────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_image">
-            <h4>{{ _("Resolution") }}</h4>
+            <h5 class="bambucam_section">{{ _("Resolution") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -228,7 +228,7 @@
                            data-bind="value: settings.plugins.bambucam.height, enable: settings.plugins.bambucam.override_resolution" />
                 </div>
             </div>
-            <h4>{{ _("Image") }}</h4>
+            <h5 class="bambucam_section">{{ _("Image") }}</h5>
             <div class="control-group">
                 <label class="control-label">
                     {{ _("Rotation (degrees)") }}{{ help(_("1-359 degrees, -1 disables rotation.")) }}
@@ -267,7 +267,7 @@
                     </label>
                 </div>
             </div>
-            <h4>{{ _("Printer light") }}</h4>
+            <h5 class="bambucam_section">{{ _("Printer light") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -312,7 +312,7 @@
         </div>
         <!-- ── Tab: Timelapse ────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_timelapse">
-            <h4>{{ _("Timelapse downloads") }}</h4>
+            <h5 class="bambucam_section">{{ _("Timelapse downloads") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -405,7 +405,7 @@
         </div>
         <!-- ── Tab: Render (Raw Files render pipeline) ───────────────────── -->
         <div class="tab-pane" id="bambucam_tab_render">
-            <h4>{{ _("General") }}</h4>
+            <h5 class="bambucam_section">{{ _("General") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -451,7 +451,7 @@
                     </select>
                 </div>
             </div>
-            <h4>{{ _("Performance") }}</h4>
+            <h5 class="bambucam_section">{{ _("Performance") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -483,7 +483,7 @@
                            data-bind="value: settings.plugins.bambucam.render_timeout" />
                 </div>
             </div>
-            <h4>{{ _("Cleanup &amp; Safety") }}</h4>
+            <h5 class="bambucam_section">{{ _("Cleanup &amp; Safety") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -518,7 +518,7 @@
         </div>
         <!-- ── Tab: Advanced ─────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_advanced">
-            <h4>{{ _("Daemon") }}</h4>
+            <h5 class="bambucam_section">{{ _("Daemon") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -555,7 +555,7 @@
                            data-bind="value: settings.plugins.bambucam.restart_window, enable: settings.plugins.bambucam.autorestart" />
                 </div>
             </div>
-            <h4>{{ _("FFmpeg / FFprobe") }}</h4>
+            <h5 class="bambucam_section">{{ _("FFmpeg / FFprobe") }}</h5>
             <p class="text-muted">
                 <small>{{ _("Leave empty to use OctoPrint's webcam ffmpeg and the ffprobe next to it. Used for the Raw Files render pipeline.") }}</small>
             </p>
@@ -600,7 +600,7 @@
                            data-bind="value: settings.plugins.bambucam.ffmpeg_threads" />
                 </div>
             </div>
-            <h4>{{ _("Diagnostics") }}</h4>
+            <h5 class="bambucam_section">{{ _("Diagnostics") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <button class="btn"
