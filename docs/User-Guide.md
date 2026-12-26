@@ -2,7 +2,7 @@
 
 # User Guide
 
-BambuCam brings the camera of Bambu Lab printers into OctoPrint and manages the timelapses the
+Bambu Cam brings the camera of Bambu Lab printers into OctoPrint and manages the timelapses the
 printer records. Settings are described on the [Configuration](Configuration.md) page.
 
 The interface follows OctoPrint's language setting; English and German are included.
@@ -27,7 +27,7 @@ the access code from the printer's _Network_ settings.
 
 ## Compatibility
 
-BambuCam requires **OctoPrint ≥ 1.10.0**.
+Bambu Cam requires **OctoPrint ≥ 1.10.0**.
 
 Almost everything works on the
 OctoPrint 1.x series in **manual mode** (you type the printer IP and access
@@ -62,7 +62,7 @@ manually and lose the LED control.
 For the **live stream**, the plugin bundles and supervises
 [webcamd-bambu](https://github.com/disconn3ct/webcamd-bambu) (`bambu` branch),
 a small MJPEG HTTP server that connects to the printer's camera port (TCP 6000,
-TLS) using the LAN access code. BambuCam starts the daemon automatically after
+TLS) using the LAN access code. Bambu Cam starts the daemon automatically after
 OctoPrint boots, monitors it, restarts it after crashes, and reconfigures it
 when you change settings.
 
@@ -101,7 +101,7 @@ if OctoPrint restarts.
 
 <img src="../assets/img/timelapses.png" width="588" alt="Timelapse tab with the SD-card videos, previews and copy status">
 
-P1/A1 printers record timelapses onto their (micro-)SD card. The **BambuCam
+P1/A1 printers record timelapses onto their (micro-)SD card. The **Bambu Cam
 Timelapse** tab browses and manages them over FTPS — no need to pull the card
 or open Bambu Studio. Each row shows size, date, a clickable preview thumbnail
 and a **✓ Copied** badge; checkboxes allow multi-select with per-file progress.

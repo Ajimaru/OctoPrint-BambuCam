@@ -1,22 +1,26 @@
-{#
-  help(text): a "?" circle with a hover/focus tooltip. The bubble is centered
-  above the mouse pointer (or the icon, on keyboard focus) and clamped to the
-  viewport by _positionHelpTooltip in BambuCam.js. `tabindex` makes it
-  keyboard-focusable so the tooltip is reachable without a mouse.
-#}
+{# help(text): "?" icon with a help bubble, see static/js/settings_help.js. #}
 {% macro help(text) -%}
-    <span class="bambucam_help"
-          tabindex="0"
-          role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
+    &nbsp;<span class="bambucam_help"
+                tabindex="0"
+                role="note">?<span class="bambucam_help_text">{{ text }}</span></span>
 {%- endmacro %}
+<h2 style="font-size: 26px">
+    <img src="{{ url_for('plugin.bambucam.static', filename='img/bambucam.svg') }}"
+         alt=""
+         style="width: auto;
+                height: 32px;
+                vertical-align: calc(0.36em - 16px)">
+    Bambu Cam
+    <small style="font-size: 12px">{{ _("Version") }}: {{ plugin_bambucam_version }}</small>
+</h2>
+<hr>
 <form class="form-horizontal" onsubmit="return false;">
-    <h3>{{ _("BambuCam") }}</h3>
     <div class="control-group">
         <div class="controls">
             <label class="checkbox">
                 <input type="checkbox"
                        data-bind="checked: settings.plugins.bambucam.enabled" />
-                {{ _("Enable BambuCam") }}{{ help(_("Master switch: starts/stops the plugin's local stream server. When off, live view, snapshots and OctoPrint timelapse captures via this plugin stop.")) }}
+                {{ _("Enable Bambu Cam") }}{{ help(_("Master switch: starts/stops the plugin's local stream server. When off, live view, snapshots and OctoPrint timelapse captures via this plugin stop.")) }}
             </label>
         </div>
     </div>
@@ -38,11 +42,14 @@
         <li>
             <a href="#bambucam_tab_advanced" data-toggle="tab">{{ _("Advanced") }}</a>
         </li>
+        <li>
+            <a href="#bambucam_tab_info" data-toggle="tab">{{ _("Info") }}</a>
+        </li>
     </ul>
     <div class="tab-content">
         <!-- ── Tab 1: Connection ─────────────────────────────────────────── -->
         <div class="tab-pane active" id="bambucam_tab_connection">
-            <h4>{{ _("Printer connection") }}</h4>
+            <h5 class="bambucam_section">{{ _("Printer connection") }}</h5>
             <div class="control-group">
                 <label class="control-label">{{ _("Configuration") }}</label>
                 <div class="controls">
@@ -98,7 +105,7 @@
                           data-bind="visible: testResult() === 'error'">{{ _("Connection failed.") }}</span>
                 </div>
             </div>
-            <h4>{{ _("Stream server") }}</h4>
+            <h5 class="bambucam_section">{{ _("Stream server") }}</h5>
             <div class="control-group">
                 <label class="control-label">
                     {{ _("HTTP port") }}{{ help(_("Port of the local MJPEG server started by this plugin.")) }}
@@ -166,7 +173,7 @@
                            placeholder="https://my.proxy/webcam/?stream" />
                 </div>
             </div>
-            <h4>{{ _("Status") }}</h4>
+            <h5 class="bambucam_section">{{ _("Status") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <p>
@@ -192,7 +199,7 @@
         <!-- ── Tab 2: Image & Advanced ───────────────────────────────────── -->
         <!-- ── Tab: Image ────────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_image">
-            <h4>{{ _("Resolution") }}</h4>
+            <h5 class="bambucam_section">{{ _("Resolution") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -224,7 +231,7 @@
                            data-bind="value: settings.plugins.bambucam.height, enable: settings.plugins.bambucam.override_resolution" />
                 </div>
             </div>
-            <h4>{{ _("Image") }}</h4>
+            <h5 class="bambucam_section">{{ _("Image") }}</h5>
             <div class="control-group">
                 <label class="control-label">
                     {{ _("Rotation (degrees)") }}{{ help(_("1-359 degrees, -1 disables rotation.")) }}
@@ -263,7 +270,7 @@
                     </label>
                 </div>
             </div>
-            <h4>{{ _("Printer light") }}</h4>
+            <h5 class="bambucam_section">{{ _("Printer light") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -308,7 +315,7 @@
         </div>
         <!-- ── Tab: Timelapse ────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_timelapse">
-            <h4>{{ _("Timelapse downloads") }}</h4>
+            <h5 class="bambucam_section">{{ _("Timelapse downloads") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -365,8 +372,9 @@
                                data-bind="checked: settings.plugins.bambucam.auto_sync" />
                         {{ _("Automatically pull new timelapses after a print") }}{{ help(_("After a print finishes, copy/move the printer's new timelapse automatically — only once the printer is idle and OctoPrint finished its own render.")) }}
                     </label>
-                    <div class="bambucam_copy_note">
-                        <i class="fas fa-exclamation-triangle"></i>{{ _("Copying from the printer's SD card is slow and shares the processor that drives the touchscreen, so the display can feel sluggish while a copy runs — it waits for the printer to be idle first, but a copy right after a print can still make the touchscreen lag until it finishes.") }}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ _("Copying from the printer's SD card is slow and shares the processor that drives the touchscreen, so the display can feel sluggish while a copy runs — it waits for the printer to be idle first, but a copy right after a print can still make the touchscreen lag until it finishes.") }}
                     </div>
                 </div>
             </div>
@@ -401,7 +409,7 @@
         </div>
         <!-- ── Tab: Render (Raw Files render pipeline) ───────────────────── -->
         <div class="tab-pane" id="bambucam_tab_render">
-            <h4>{{ _("General") }}</h4>
+            <h5 class="bambucam_section">{{ _("General") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -412,15 +420,16 @@
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.render_tab_visible" />
-                        {{ _('Show the "Raw Files" subtab') }}{{ help(_("Cosmetic only: hides the Raw Files subtab from the BambuCam tab. The render pipeline keeps working in the background.")) }}
+                        {{ _('Show the "Raw Files" subtab') }}{{ help(_("Cosmetic only: hides the Raw Files subtab from the Bambu Cam tab. The render pipeline keeps working in the background.")) }}
                     </label>
                     <label class="checkbox">
                         <input type="checkbox"
                                data-bind="checked: settings.plugins.bambucam.auto_download_ipcam" />
                         {{ _("Auto-download /ipcam chunks when a print finishes") }}{{ help(_("Harvests this print's raw /ipcam footage into the Raw Files tab when the print ends, ready to concat and render. Live webcam stream is paused during the harvest.")) }}
                     </label>
-                    <div class="bambucam_copy_note">
-                        <i class="fas fa-exclamation-triangle"></i>{{ _("Harvesting raw /ipcam footage is slow, touchscreen display can feel sluggish while a harvest runs.") }}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {{ _("Harvesting raw /ipcam footage is slow, touchscreen display can feel sluggish while a harvest runs.") }}
                     </div>
                     <label class="checkbox">
                         <input type="checkbox"
@@ -447,7 +456,7 @@
                     </select>
                 </div>
             </div>
-            <h4>{{ _("Performance") }}</h4>
+            <h5 class="bambucam_section">{{ _("Performance") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -479,7 +488,7 @@
                            data-bind="value: settings.plugins.bambucam.render_timeout" />
                 </div>
             </div>
-            <h4>{{ _("Cleanup &amp; Safety") }}</h4>
+            <h5 class="bambucam_section">{{ _("Cleanup &amp; Safety") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -514,7 +523,7 @@
         </div>
         <!-- ── Tab: Advanced ─────────────────────────────────────────────── -->
         <div class="tab-pane" id="bambucam_tab_advanced">
-            <h4>{{ _("Daemon") }}</h4>
+            <h5 class="bambucam_section">{{ _("Daemon") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <label class="checkbox">
@@ -551,7 +560,7 @@
                            data-bind="value: settings.plugins.bambucam.restart_window, enable: settings.plugins.bambucam.autorestart" />
                 </div>
             </div>
-            <h4>{{ _("FFmpeg / FFprobe") }}</h4>
+            <h5 class="bambucam_section">{{ _("FFmpeg / FFprobe") }}</h5>
             <p class="text-muted">
                 <small>{{ _("Leave empty to use OctoPrint's webcam ffmpeg and the ffprobe next to it. Used for the Raw Files render pipeline.") }}</small>
             </p>
@@ -560,14 +569,16 @@
                     {{ _("ffmpeg path") }}{{ help(_("Full path to the ffmpeg binary used by the Raw Files render pipeline. Empty = OctoPrint's webcam ffmpeg. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.plugins.bambucam.ffmpeg_path"
-                           placeholder="/usr/bin/ffmpeg" />
-                    <button class="btn btn-mini" data-bind="click: testFfmpeg">
-                        {{ _("Test FFmpeg") }}
-                    </button>
-                    <span data-bind="text: renderFfmpegState"></span>
+                    <div class="input-append">
+                        <input type="text"
+                               class="input-large"
+                               data-bind="value: settings.plugins.bambucam.ffmpeg_path"
+                               placeholder="/usr/bin/ffmpeg" />
+                        <button type="button" class="btn" data-bind="click: testFfmpeg">
+                            {{ _("Test FFmpeg") }}
+                        </button>
+                    </div>
+                    <span class="help-inline" data-bind="text: renderFfmpegState"></span>
                 </div>
             </div>
             <div class="control-group">
@@ -575,14 +586,16 @@
                     {{ _("ffprobe path") }}{{ help(_("Full path to ffprobe, used to read chunk durations and resolutions. Empty = the ffprobe next to the ffmpeg above. 'Test' runs it with -version.")) }}
                 </label>
                 <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.plugins.bambucam.ffprobe_path"
-                           placeholder="/usr/bin/ffprobe" />
-                    <button class="btn btn-mini" data-bind="click: testFfprobe">
-                        {{ _("Test FFprobe") }}
-                    </button>
-                    <span data-bind="text: ffprobeState"></span>
+                    <div class="input-append">
+                        <input type="text"
+                               class="input-large"
+                               data-bind="value: settings.plugins.bambucam.ffprobe_path"
+                               placeholder="/usr/bin/ffprobe" />
+                        <button type="button" class="btn" data-bind="click: testFfprobe">
+                            {{ _("Test FFprobe") }}
+                        </button>
+                    </div>
+                    <span class="help-inline" data-bind="text: ffprobeState"></span>
                 </div>
             </div>
             <div class="control-group">
@@ -596,7 +609,7 @@
                            data-bind="value: settings.plugins.bambucam.ffmpeg_threads" />
                 </div>
             </div>
-            <h4>{{ _("Diagnostics") }}</h4>
+            <h5 class="bambucam_section">{{ _("Diagnostics") }}</h5>
             <div class="control-group">
                 <div class="controls">
                     <button class="btn"
@@ -615,13 +628,30 @@
                 </div>
             </div>
         </div>
+        <!-- ── Tab 6: Info ───────────────────────────────────────────────── -->
+        <div class="tab-pane" id="bambucam_tab_info">
+            <h5 class="bambucam_section">{{ _("Documentation") }}</h5>
+            <ul>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-BambuCam/wiki/Configuration"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("Configuration") }}</a>:
+                    {{ _("what each setting does") }}
+                </li>
+                <li>
+                    <a href="https://github.com/Ajimaru/OctoPrint-BambuCam/wiki/User-Guide"
+                       target="_blank"
+                       rel="noopener noreferrer">{{ _("User Guide") }}</a>:
+                    {{ _("how to use the plugin") }}
+                </li>
+            </ul>
+            <h5 class="bambucam_section">{{ _("Credits") }}</h5>
+            <p>
+                {{ _("Powered by") }} <a href="https://github.com/disconn3ct/webcamd-bambu"
+                                         target="_blank"
+                                         rel="noopener noreferrer">webcamd-bambu</a> (GPL-3.0)
+                {{ _("by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct.") }}
+            </p>
+        </div>
     </div>
-    <p>
-        <small>
-            {{ _("Powered by") }} <a href="https://github.com/disconn3ct/webcamd-bambu"
-                                     target="_blank"
-                                     rel="noreferrer">webcamd-bambu</a> (GPL-3.0)
-            {{ _("by Igor Maculan, Christopher RYU, Shell Shrader and disconn3ct.") }}
-        </small>
-    </p>
 </form>

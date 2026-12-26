@@ -1,6 +1,6 @@
 # Development Guide
 
-How BambuCam is built and how to work on it. Function-level documentation generated from
+How Bambu Cam is built and how to work on it. Function-level documentation generated from
 the docstrings and JSDoc comments is on the [Code Reference][code-reference] page; the
 simple API is on the [HTTP API](HTTP-API.md) page and the raw-footage renderer on the
 [Render Pipeline](Render-Pipeline.md) page.
@@ -58,7 +58,7 @@ The suite enforces **90 % coverage** (`--cov-fail-under=90`, see
 
 Install the plugin into the same environment as an OctoPrint instance and start
 OctoPrint. Configure the printer IP and access code under
-**Settings → Plugins → BambuCam**, then use **Test connection** before saving.
+**Settings → Plugins → Bambu Cam**, then use **Test connection** before saving.
 The tests don't need OctoPrint, so the dev venv above does not contain it yet.
 
 ```bash
@@ -74,7 +74,7 @@ booting (`on_after_startup`), provided `enabled` is set and both `hostname` and
 
 ## Architecture
 
-BambuCam has two functional halves. The **live stream** runs through a
+Bambu Cam has two functional halves. The **live stream** runs through a
 supervised **vendored daemon** (the MJPEG server). The **timelapse and printer
 controls** talk to the printer directly from the plugin over FTPS and MQTT. A
 single **frontend viewmodel** (JavaScript) drives the settings dialog, webcam
@@ -483,7 +483,7 @@ The frontend viewmodel (`BambuCam.js`) binds three OctoPrint UI surfaces.
 ### Settings dialog
 
 Template: `bambucam_settings.jinja2`, bound to `#settings_plugin_bambucam`.
-Split into five tabs:
+Split into six tabs:
 
 - **Connection** — a Configuration dropdown (`Manual` / `Auto` from Bambu
   Connector; `Auto` is disabled when the connector is unavailable), printer IP /
@@ -513,13 +513,15 @@ Split into five tabs:
   paths fall back to OctoPrint's webcam ffmpeg), and diagnostics: the **Fetch
   info** button (`fetchInfo`) and **Restart**
   (`restartDaemon`), plus copyable snapshot/stream URLs.
+- **Info** — links to the wiki and the credits for webcamd-bambu.
 
 Each option's help text lives in a small **"?" tooltip** beside its label
-(hover or keyboard-focus to reveal it — the `help()` macro at the top of the
-template). The bubble is positioned by `_positionHelpTooltip` in
-`BambuCam.js`: centered above the mouse pointer (or the icon, on keyboard
-focus), clamped to the viewport so it can't be clipped at the dialog edges,
-flipping below the icon when there is no room above.
+(hover, tap or keyboard-focus to reveal it — the `help()` macro at the top of
+the template). `static/js/settings_help.js` shows the text in a single bubble
+appended to the page body: centered above the icon, clamped to the viewport so
+it can't be clipped at the dialog edges, flipping below the icon when there is
+no room above. The look is in `static/css/settings_help.css`. Warnings,
+requirements, live status and links stay visible below the field instead.
 
 The two options that copy data off the printer's SD
 card — **Automatically pull new timelapses** (Printer Timelapse tab) and
@@ -548,7 +550,7 @@ would stomp a click still in flight. The viewmodel:
 - reloads the stream 2 s after settings are saved or the daemon reports
   `started`.
 
-### BambuCam tab
+### Bambu Cam tab
 
 Template: `bambucam_tab.jinja2`, bound to `#tab_plugin_bambucam`. Holds two
 subtabs, **Timelapse** and **Raw Files**. This is the plugin's only tab —

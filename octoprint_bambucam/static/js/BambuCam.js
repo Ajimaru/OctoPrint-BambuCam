@@ -692,7 +692,7 @@ $(function () {
                 error: gettext("Request failed.")
             };
             new PNotify({
-                title: "BambuCam",
+                title: "Bambu Cam",
                 text: messages[reason] || reason,
                 type: "error",
                 hide: true
@@ -737,7 +737,7 @@ $(function () {
         self._showHarvestToast = function () {
             if (self._harvestToast) return;
             self._harvestToast = new PNotify({
-                title: "BambuCam",
+                title: "Bambu Cam",
                 text: gettext(
                     "Fetching raw footage from printer… This can take " +
                         "several minutes and may slow down the printer's " +
@@ -765,7 +765,7 @@ $(function () {
         self._showAutoSyncToast = function (text) {
             if (self._autoSyncToast) return;
             self._autoSyncToast = new PNotify({
-                title: "BambuCam",
+                title: "Bambu Cam",
                 text: text,
                 type: "info",
                 hide: false,
@@ -881,7 +881,7 @@ $(function () {
                 if (s.deleted) parts.push(s.deleted + " " + gettext("deleted"));
                 if (s.skipped) parts.push(s.skipped + " " + gettext("skipped"));
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: parts.join(", ") || gettext("Done."),
                     type: s.skipped ? "notice" : "success",
                     hide: true
@@ -966,7 +966,7 @@ $(function () {
                 if (s.converted) parts.push(s.converted + " " + gettext("converted"));
                 if (s.skipped) parts.push(s.skipped + " " + gettext("skipped"));
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: parts.join(", ") || gettext("Done."),
                     type: s.skipped ? "notice" : "success",
                     hide: true
@@ -1257,7 +1257,7 @@ $(function () {
                 // only revert the UI if no newer intent is queued
                 if (self._ledPending === null) self.ledOn(!target);
                 new PNotify({
-                    title: gettext("BambuCam"),
+                    title: gettext("Bambu Cam"),
                     text: gettext("Could not switch the printer light."),
                     type: "error"
                 });
@@ -1613,7 +1613,7 @@ $(function () {
                 self.ledOnline(false); // printer unreachable → hide light
                 self.lastError(data.detail.error);
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: data.detail.error,
                     type: "error",
                     hide: false
@@ -1625,7 +1625,7 @@ $(function () {
                 self.ledOnline(false); // hide the light toggle while offline
                 self.lastError("");
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: gettext("Printer is offline — reconnecting automatically."),
                     type: "info",
                     hide: true
@@ -1797,7 +1797,7 @@ $(function () {
                 // don't leave a toast implying one is running.
                 self._hideHarvestToast();
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: gettext("Request failed."),
                     type: "error",
                     hide: true
@@ -1819,7 +1819,7 @@ $(function () {
                 function () {
                     self.harvestCancelPending(false);
                     new PNotify({
-                        title: "BambuCam",
+                        title: "Bambu Cam",
                         text: gettext("Request failed."),
                         type: "error",
                         hide: true
@@ -1924,7 +1924,7 @@ $(function () {
          */
         self._rawError = function (resp) {
             new PNotify({
-                title: "BambuCam",
+                title: "Bambu Cam",
                 text: gettext("Action failed: ") + ((resp && resp.reason) || ""),
                 type: "error",
                 hide: true
@@ -2004,7 +2004,7 @@ $(function () {
                 // than implying footage was fetched.
                 self._hideHarvestToast();
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text:
                         data.count === 0
                             ? gettext("No new raw footage on the printer.")
@@ -2016,7 +2016,7 @@ $(function () {
             } else if (data.state === "failed") {
                 self._hideHarvestToast();
                 new PNotify({
-                    title: "BambuCam",
+                    title: "Bambu Cam",
                     text: self._ipcamFailText(data),
                     type: "error",
                     hide: false
@@ -2120,49 +2120,6 @@ $(function () {
             );
         };
     }
-
-    /**
-     * Position a "?" help tooltip centered above the mouse pointer (or the
-     * icon itself on keyboard focus), clamped to the viewport so it can never
-     * be clipped by the settings dialog. Flips below the icon when there is
-     * no room above. The bubble uses position: fixed, so all coordinates are
-     * viewport-relative.
-     *
-     * @param {HTMLElement} icon - The hovered/focused `.bambucam_help` span.
-     * @param {number|null} pointerX - clientX of the mouse, null for focus.
-     */
-    function _positionHelpTooltip(icon, pointerX) {
-        var tip = icon.querySelector(".bambucam_help_text");
-        if (!tip) return;
-        var rect = icon.getBoundingClientRect();
-        var anchorX =
-            typeof pointerX === "number" && isFinite(pointerX)
-                ? pointerX
-                : rect.left + rect.width / 2;
-        // visibility: hidden still lays the bubble out, so it is measurable
-        // before the :hover rule fades it in.
-        var tipW = tip.offsetWidth;
-        var tipH = tip.offsetHeight;
-        var margin = 8;
-        var left = anchorX - tipW / 2;
-        left = Math.max(margin, Math.min(left, window.innerWidth - tipW - margin));
-        var top = rect.top - tipH - 10;
-        var below = top < margin;
-        if (below) top = rect.bottom + 10;
-        tip.classList.toggle("bambucam_help_text_below", below);
-        tip.style.left = left + "px";
-        tip.style.top = top + "px";
-        // Keep the little arrow pointing at the anchor even when clamped.
-        var arrowX = Math.max(10, Math.min(anchorX - left, tipW - 10));
-        tip.style.setProperty("--bambucam-arrow-x", arrowX + "px");
-    }
-
-    $(document).on("mouseenter", ".bambucam_help", function (e) {
-        _positionHelpTooltip(this, e.clientX);
-    });
-    $(document).on("focusin", ".bambucam_help", function () {
-        _positionHelpTooltip(this, null);
-    });
 
     OCTOPRINT_VIEWMODELS.push({
         construct: BambucamViewModel,

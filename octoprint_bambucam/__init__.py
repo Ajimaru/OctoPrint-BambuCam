@@ -390,6 +390,10 @@ class BambucamPlugin(
             self._manager.stop()
         return result
 
+    def get_template_vars(self):
+        """Expose the plugin version to the settings header."""
+        return {"version": self._plugin_version}
+
     def is_template_autoescaped(self) -> bool:
         """Enable autoescaping for the plugin's templates."""
         return True
@@ -399,12 +403,13 @@ class BambucamPlugin(
         return [
             {
                 "type": "settings",
+                "name": "Bambu Cam",
                 "template": "bambucam_settings.jinja2",
                 "custom_bindings": True,
             },
             {
                 "type": "webcam",
-                "name": "BambuCam",
+                "name": "Bambu Cam",
                 "template": "bambucam_webcam.jinja2",
                 "custom_bindings": True,
             },
@@ -416,7 +421,7 @@ class BambucamPlugin(
             # (the bindings target ``#tab_plugin_bambucam``).
             {
                 "type": "tab",
-                "name": "BambuCam",
+                "name": "Bambu Cam",
                 "template": "bambucam_tab.jinja2",
                 "custom_bindings": True,
             },
@@ -425,8 +430,8 @@ class BambucamPlugin(
     def get_assets(self):
         """Return the plugin's JavaScript and CSS assets."""
         return {
-            "js": ["js/BambuCam.js"],
-            "css": ["css/BambuCam.css"],
+            "js": ["js/BambuCam.js", "js/settings_help.js"],
+            "css": ["css/BambuCam.css", "css/settings_help.css"],
         }
 
     def get_webcam_configurations(self):
@@ -435,7 +440,7 @@ class BambucamPlugin(
         return [
             Webcam(
                 name=self._webcam_name,
-                displayName="BambuCam",
+                displayName="Bambu Cam",
                 canSnapshot=True,
                 snapshotDisplay=snapshot_url,
                 compat=WebcamCompatibility(
