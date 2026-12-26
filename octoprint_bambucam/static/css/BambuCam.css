@@ -40,6 +40,20 @@
     text-align: center;
 }
 
+/* Subtab buttons: Bootstrap's near-white hover box and the theme's link color
+   made the labels unreadable on dark themes. Tint whatever background is there
+   instead, and keep the label of the active button white. Selected by class, not
+   by the tab's id, so themes that style the pills themselves still win. */
+.bambucam_tab_content .bambucam_subtabs > li:not(.active) > a:hover {
+    background-color: rgb(128 128 128 / 25%);
+}
+
+.bambucam_tab_content .bambucam_subtabs > .active > a,
+.bambucam_tab_content .bambucam_subtabs > .active > a:hover,
+.bambucam_tab_content .bambucam_subtabs > .active > a:focus {
+    color: #fff;
+}
+
 /* Timelapse tab */
 #tab_plugin_bambucam .bambucam_timelapse_toolbar {
     margin-bottom: 1em;
