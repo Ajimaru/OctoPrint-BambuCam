@@ -1,6 +1,6 @@
 # Development Guide
 
-How BambuCam is built and how to work on it. Function-level documentation generated from
+How Bambu Cam is built and how to work on it. Function-level documentation generated from
 the docstrings and JSDoc comments is on the [Code Reference][code-reference] page; the
 simple API is on the [HTTP API](HTTP-API.md) page and the raw-footage renderer on the
 [Render Pipeline](Render-Pipeline.md) page.
@@ -58,7 +58,7 @@ The suite enforces **90 % coverage** (`--cov-fail-under=90`, see
 
 Install the plugin into the same environment as an OctoPrint instance and start
 OctoPrint. Configure the printer IP and access code under
-**Settings → Plugins → BambuCam**, then use **Test connection** before saving.
+**Settings → Plugins → Bambu Cam**, then use **Test connection** before saving.
 The tests don't need OctoPrint, so the dev venv above does not contain it yet.
 
 ```bash
@@ -74,7 +74,7 @@ booting (`on_after_startup`), provided `enabled` is set and both `hostname` and
 
 ## Architecture
 
-BambuCam has two functional halves. The **live stream** runs through a
+Bambu Cam has two functional halves. The **live stream** runs through a
 supervised **vendored daemon** (the MJPEG server). The **timelapse and printer
 controls** talk to the printer directly from the plugin over FTPS and MQTT. A
 single **frontend viewmodel** (JavaScript) drives the settings dialog, webcam
@@ -548,7 +548,7 @@ would stomp a click still in flight. The viewmodel:
 - reloads the stream 2 s after settings are saved or the daemon reports
   `started`.
 
-### BambuCam tab
+### Bambu Cam tab
 
 Template: `bambucam_tab.jinja2`, bound to `#tab_plugin_bambucam`. Holds two
 subtabs, **Timelapse** and **Raw Files**. This is the plugin's only tab —

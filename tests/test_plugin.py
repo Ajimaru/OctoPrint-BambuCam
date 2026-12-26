@@ -373,7 +373,7 @@ class TestGetTemplateConfigs:
         assert templates.count("bambucam_raw.jinja2") == 0
         tabs = [c for c in configs if c["type"] == "tab"]
         assert len(tabs) == 1
-        assert tabs[0]["name"] == "BambuCam"
+        assert tabs[0]["name"] == "Bambu Cam"
 
     def test_raw_thumb_is_only_requested_once_it_exists(self):
         """The raw preview image gets its URL only when the group has a thumb.

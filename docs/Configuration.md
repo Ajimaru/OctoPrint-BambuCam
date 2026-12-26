@@ -1,12 +1,12 @@
 # Configuration reference
 
-The settings live in **Settings › BambuCam**. **Enable BambuCam** (`enabled`) above the tabs
+The settings live in **Settings › Bambu Cam**. **Enable Bambu Cam** (`enabled`) above the tabs
 starts and stops the stream daemon; the five tabs below it are shown first, then every key
 with its default.
 
 ## Connection
 
-![Connection tab of the BambuCam settings](../assets/img/settings-connection.png)
+![Connection tab of the Bambu Cam settings](../assets/img/settings-connection.png)
 
 Where the printer is: typed in by hand, or taken over from a Bambu Connector connection
 (`config_source`, `hostname`, `access_code`); **Test connection** checks it. The stream
@@ -16,7 +16,7 @@ the daemon with its frame rate and viewers and restarts it on request.
 
 ## Webcam Image
 
-![Webcam Image tab of the BambuCam settings](../assets/img/settings-image.png)
+![Webcam Image tab of the Bambu Cam settings](../assets/img/settings-image.png)
 
 Resolution override (`override_resolution`, `width`, `height`), rotation and frame pacing
 (`rotate`, `encodewait`), the debug overlays (`flashred`, `showfps`) and the automatic
@@ -24,7 +24,7 @@ printer light (`auto_led`, `auto_led_on_delay`, `auto_led_off_delay`).
 
 ## Printer Timelapse
 
-![Printer Timelapse tab of the BambuCam settings](../assets/img/settings-timelapse.png)
+![Printer Timelapse tab of the Bambu Cam settings](../assets/img/settings-timelapse.png)
 
 Names and format of copied SD-card timelapses (`prefix_job_name`, `download_suffix`,
 `transcode_to_mp4`, `sd_thumb_from_gcode`) and the automatic copy after a print
@@ -32,14 +32,14 @@ Names and format of copied SD-card timelapses (`prefix_job_name`, `download_suff
 
 ## Raw Files Render
 
-![Raw Files Render tab of the BambuCam settings](../assets/img/settings-render.png)
+![Raw Files Render tab of the Bambu Cam settings](../assets/img/settings-render.png)
 
 The settings of the render pipeline for raw `/ipcam` footage, listed under
 [Raw Files render pipeline](#raw-files-render-pipeline) below.
 
 ## Advanced
 
-![Advanced tab of the BambuCam settings](../assets/img/settings-advanced.png)
+![Advanced tab of the Bambu Cam settings](../assets/img/settings-advanced.png)
 
 Daemon supervision (`autorestart`, `max_restarts`, `restart_window`, `loghttp`), the ffmpeg
 and ffprobe used for rendering (`ffmpeg_path`, `ffprobe_path`, `ffmpeg_threads`, each with a
@@ -146,7 +146,7 @@ marked **↻** trigger a daemon restart when changed (they are members of
 > the video filename, the FTP `MDTM` timestamp, the thumbnail, even the logs —
 > with a frozen, incorrect date from the camera subsystem's clock. Nothing on
 > the card links a video to its real time, and guessing a correction produced
-> plausible-yet-wrong dates, so BambuCam never fabricates a date. Instead it
+> plausible-yet-wrong dates, so Bambu Cam never fabricates a date. Instead it
 > shows a real date only when it actually has one, from two trustworthy
 > sources, best first:
 >

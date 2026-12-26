@@ -7,7 +7,7 @@ The render pipeline harvests those chunks per print and lets the user concat +
 render them into a finished `.mp4` that lands in OctoPrint's native Timelapse
 tab.
 
-The feature is exposed through the **Raw Files** subtab of the BambuCam tab and
+The feature is exposed through the **Raw Files** subtab of the Bambu Cam tab and
 its own **Raw Files Render** settings section.
 
 ## Components

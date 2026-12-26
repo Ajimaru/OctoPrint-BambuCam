@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 11:13+0100\n"
+"POT-Creation-Date: 2026-12-26 11:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -207,7 +207,7 @@ msgid "Copied as .avi (conversion skipped while printing)"
 msgstr ""
 
 #: octoprint_bambucam/static/js/BambuCam.js:1260
-msgid "BambuCam"
+msgid "Bambu Cam"
 msgstr ""
 
 #: octoprint_bambucam/static/js/BambuCam.js:1261
@@ -414,7 +414,7 @@ msgid "Version"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:28
-msgid "Enable BambuCam"
+msgid "Enable Bambu Cam"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:28
@@ -820,7 +820,7 @@ msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_settings.jinja2:424
 msgid ""
-"Cosmetic only: hides the Raw Files subtab from the BambuCam tab. The "
+"Cosmetic only: hides the Raw Files subtab from the Bambu Cam tab. The "
 "render pipeline keeps working in the background."
 msgstr ""
 
@@ -1111,7 +1111,7 @@ msgid ""
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:84
-msgid "Login failed — check the access code in Settings > BambuCam."
+msgid "Login failed — check the access code in Settings > Bambu Cam."
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_tab.jinja2:88
@@ -1189,18 +1189,18 @@ msgid "Convert"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_webcam.jinja2:4
-msgid "BambuCam stream loading..."
+msgid "Bambu Cam stream loading..."
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_webcam.jinja2:8
-msgid "BambuCam stream not available"
+msgid "Bambu Cam stream not available"
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_webcam.jinja2:11
 msgid ""
-"Check that BambuCam is enabled and configured (Settings > BambuCam). For "
-"the live view in the browser the bind address must be 0.0.0.0 or a stream"
-" URL override must be set."
+"Check that Bambu Cam is enabled and configured (Settings > Bambu Cam). "
+"For the live view in the browser the bind address must be 0.0.0.0 or a "
+"stream URL override must be set."
 msgstr ""
 
 #: octoprint_bambucam/templates/bambucam_webcam.jinja2:22
