@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,9 +10,8 @@ authors = [
     {name = "Ajimaru", email = "ajimaru_gdr@pm.me"}
 ]
 readme = {file = "README.md", content-type = "text/markdown"}
-dynamic = [
-    "license"
-]
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 
 requires-python = ">=3.9,<3.16"
 
